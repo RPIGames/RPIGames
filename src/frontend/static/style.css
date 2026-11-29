@@ -339,6 +339,11 @@ button {
     width:clamp(190px,50%,300px);
 }
 
+.lobby-input:user-invalid{
+    border: 2px solid red;
+}
+
+
 .create-lobby-input-wrapper{
     display: grid;
     grid-template-columns:45% 55%;
