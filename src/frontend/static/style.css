@@ -336,7 +336,7 @@ button {
     padding:10px;
     height:50px;
     font-size: 20px;
-    width:clamp(190px,50%,300px);
+    width:clamp(180px,50%,300px);
 }
 
 .lobby-input:user-invalid{
