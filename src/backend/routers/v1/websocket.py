@@ -37,7 +37,7 @@ from models.websocket import (
     TimerData,
     ServerConnectionStatusMessage,
     ClientRequestTimersMessage,
-    ClientRequestScoreboardsMessage, ServerReceiveChatMessage,
+    ClientRequestScoreboardsMessage, ServerReceiveChatMessage, ServerDeleteChatroomMessage,
 )
 from games_api.player import Player
 from games_api.lobby import get_players_lobby, GLOBAL_LOBBY_MAP
@@ -217,11 +217,11 @@ class ConnectionManager:
         await cls._send_model(player_id, model)
 
     @classmethod
-    async def delete_chatroom(cls, player_id: UUID, chatrooms: list[ChatroomData]) -> None:
-	if not chatrooms:
-	    return
-	model = ServerDeleteChatroomMessage(ids=chatrooms)
-	await cls._send_model(player_id, model)
+    async def delete_chatroom(cls, player_id: UUID, chatrooms: list[UUID]) -> None:
+        if not chatrooms:
+            return
+        model = ServerDeleteChatroomMessage(ids=chatrooms)
+        await cls._send_model(player_id, model)
 
     ##############################################################################
     ########################### MAP ##############################################
