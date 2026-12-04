@@ -14,7 +14,7 @@ class Button:
     def __init__(
         self,
         uuid: UUID,
-        button_function: Callable[[Player, list[str] | None], Any],
+        button_function: Callable[[Player, list[str]], Any],
         button_name: str = "Unnamed Button",
         selection_function: Callable[[Player], list[list[str]]] | None = None,
     ):
@@ -24,7 +24,10 @@ class Button:
         self.selection = selection_function
 
     async def button_send(self, player_id: UUID, arguments: list[str]) -> None:
-        pass
+        """
+        Runs the function after the button has been called
+        """
+        self.button_function(player_id,arguments)
 
     def make_button_data(self) -> ButtonData:
         """
