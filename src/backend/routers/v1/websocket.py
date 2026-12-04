@@ -174,9 +174,7 @@ class ConnectionManager:
     ########################### MAP ##############################################
     ##############################################################################
 
-    async def update_markers(
-        self, player_ids: UUID, markers: list[MarkerData]
-    ) -> None:
+    async def update_markers(self, player_ids: UUID, markers: list[MarkerData]) -> None:
         model = ServerUpdateMarkerMessage(data=markers)
         await self._send_model(player_ids, model)
 

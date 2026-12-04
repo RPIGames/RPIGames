@@ -28,6 +28,7 @@ router = APIRouter(
     tags=["user"],
 )
 
+
 def make_player_response_from_player(player: Player) -> PublicUserInfoResponse:
 
     leader = False
@@ -44,7 +45,6 @@ def make_player_response_from_player(player: Player) -> PublicUserInfoResponse:
         leader=leader,
         lobby_id=lobby_id,
     )
-
 
 
 @router.post(

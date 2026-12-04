@@ -80,7 +80,9 @@ def test_change_username_with_too_long_name():
 
     response = client.post(
         "/v1/user/change_name",
-        json=ChangeNameRequest(new_name="this is an extremely long username you could even say it isnt a username at all and is instead just a test").model_dump(),
+        json=ChangeNameRequest(
+            new_name="this is an extremely long username you could even say it isnt a username at all and is instead just a test"
+        ).model_dump(),
         headers={"Authorization": auth},
     )
 

@@ -50,8 +50,9 @@ def mk_lobby_response_from_lobby(lobby: Lobby) -> LobbyResponse:
         max_members=lobby.capacity,
         curr_members=len(lobby._players),
         needs_secret=lobby.secret is not None,
-        players=player_list
+        players=player_list,
     )
+
 
 @router.get("/single")
 def get_lobbies(
@@ -68,6 +69,7 @@ def get_lobbies(
     lobby = GLOBAL_LOBBY_MAP[lobby_id]
 
     return mk_lobby_response_from_lobby(lobby)
+
 
 @router.get("/all")
 def get_all_lobbies() -> list[LobbyResponse]:

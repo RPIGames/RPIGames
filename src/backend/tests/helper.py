@@ -88,6 +88,7 @@ def join_lobby(auth: str, lobby_id: UUID, lobby_secret: str | None = None) -> bo
     print(response.json())
     return response.status_code == status.HTTP_200_OK
 
+
 def get_lobby_info(lobby_id: UUID) -> LobbyResponse:
     """
     Gets the information for a single lobby.

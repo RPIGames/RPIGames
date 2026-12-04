@@ -31,14 +31,13 @@ class Button:
         Turns a button into the buttonData model
         """
         if self.selection is None:
-            args =False
+            args = False
         else:
-            args =True
-        return ButtonData(id = self.uuid, name = self.button_name, needs_arguments=args)
-        
-    def get_uuid(self)->UUID:
-        return self.uuid
+            args = True
+        return ButtonData(id=self.uuid, name=self.button_name, needs_arguments=args)
 
+    def get_uuid(self) -> UUID:
+        return self.uuid
 
     async def button_fetch_args(self, player_id: Player) -> list[list[str]]:
         """

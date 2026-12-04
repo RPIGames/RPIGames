@@ -29,7 +29,7 @@ class Game(ABC):
         self.scoreboard: list[ScoreboardData] = []
         self.chat_room_players: dict[UUID, list[UUID]] = {}
         self.players_in_game = list[Player] = []
-        self.markers = list[MarkerData]=[]
+        self.markers = list[MarkerData] = []
 
     ###############################################################################
     ################## inherited class must implement #############################
@@ -45,7 +45,7 @@ class Game(ABC):
     ###############################################################################
 
     # add scoreboard
-    async def add_scoreboard(self,new_scoreboard:ScoreboardData):
+    async def add_scoreboard(self, new_scoreboard: ScoreboardData):
         """
         Adds a new Scoreboad
         """
@@ -65,14 +65,13 @@ class Game(ABC):
         """
         self.players_in_game.remove(player)
 
-    def parse_message(player_id: UUID, room_id: UUID, message: str) -> tuple[UUID, UUID, str]:
+    def parse_message(
+        player_id: UUID, room_id: UUID, message: str
+    ) -> tuple[UUID, UUID, str]:
         """
         Does the parsing of chat messages
         """
-        tuple[player_id,room_id,message]
-
-
-
+        tuple[player_id, room_id, message]
 
     ###############################################################################
     ################### inherited class does not change ###########################
@@ -101,11 +100,8 @@ class Game(ABC):
             )
         return True
 
-     # Scoreboard_request_all(Player UUID): this player has requested all scoreboards
-    def scoreboard_get_all(
-       self,
-        player_UUID: UUID
-        ) -> list[ScoreboardData]:
+    # Scoreboard_request_all(Player UUID): this player has requested all scoreboards
+    def scoreboard_get_all(self, player_UUID: UUID) -> list[ScoreboardData]:
         """
         Gets all the scoreboards
         """
@@ -121,67 +117,71 @@ class Game(ABC):
         else:
             return []
 
-    #get way to add people to a room
-    def add_to_room(self,room_id: UUID,players:list[Player]| None =None,read_permission=True, send_permission=True):
+    # get way to add people to a room
+    def add_to_room(
+        self,
+        room_id: UUID,
+        players: list[Player] | None = None,
+        read_permission=True,
+        send_permission=True,
+    ):
         """
         Adds a set of players to a room
         """
         if players is None:
-            players =[]
+            players = []
         for player in players:
-            player.assign_chatroom(room_id,read_permission, send_permission)
+            player.assign_chatroom(room_id, read_permission, send_permission)
             self.chat_room_players[room_id].append(player.get_uuid())
 
-
-    async def remove_from_room(self,room_id: UUID,players:list[Player]| None =None):
+    async def remove_from_room(
+        self, room_id: UUID, players: list[Player] | None = None
+    ):
         """
         removs a set of given players from a room
         """
         if players is None:
-            players =[]
+            players = []
         for player in players:
             await player.unassign_chatroom(room_id)
-            self.chat_room_players[room_id].pop(player.get_uuid()|None)
+            self.chat_room_players[room_id].pop(player.get_uuid() | None)
 
     async def remove_mass_timer(
-        self,
-        timer_id: UUID,
-        players:list[Player]| None =None
-    )-> bool:
+        self, timer_id: UUID, players: list[Player] | None = None
+    ) -> bool:
         """
         Mass send out of removing timers from each of given players
         """
         if players is None:
-            players =[]
+            players = []
         for player in players:
             await player.stop_timer(timer_id)
         return True
 
-
     async def mass_notification_send(
         self,
-        players:list[Player]| None =None,
-        body:str | None = None,
-        native: bool =False
+        players: list[Player] | None = None,
+        body: str | None = None,
+        native: bool = False,
     ):
         """
         Mass send out of notifications to each of given players
         """
         if players is None:
-            players =[]
+            players = []
         for player in players:
-            await player.send_notification(body,native)
+            await player.send_notification(body, native)
 
     async def mass_scoreboard_update(
         self,
-        players:list[Player]| None =None,
-        scoreboard: list[ScoreboardData]|None = None
-    )->None:
+        players: list[Player] | None = None,
+        scoreboard: list[ScoreboardData] | None = None,
+    ) -> None:
         """
         Mass send out of scoreboards to be updated to each of given players
         """
         if players is None:
-            players =[]
+            players = []
         if scoreboard is None:
             scoreboard = []
         for player in players:
@@ -189,14 +189,14 @@ class Game(ABC):
 
     async def mass_scoreboard_delete(
         self,
-        players:list[Player]| None =None,
-        scoreboard: list[ScoreboardData]|None = None
-    )->None:
+        players: list[Player] | None = None,
+        scoreboard: list[ScoreboardData] | None = None,
+    ) -> None:
         """
         Mass send out of scoreboards to be deleted to each of given players
         """
         if players is None:
-            players =[]
+            players = []
         if scoreboard is None:
             scoreboard = []
         for player in players:
@@ -204,60 +204,55 @@ class Game(ABC):
 
     async def mass_marker_update(
         self,
-        players:list[Player]| None =None,
-        markers:list[MarkerData]|None  = None
-    )->None:
+        players: list[Player] | None = None,
+        markers: list[MarkerData] | None = None,
+    ) -> None:
         """
         Mass send out of markers to be updated to each of given players
         """
         if players is None:
-            players =[]
+            players = []
         if markers is None:
             markers = []
         for player in players:
             await player._update_marker(markers)
 
-
     async def mass_marker_delete(
         self,
-        players:list[Player]| None =None,
-        markers: list[MarkerData]|None  = None
-    )->None:
+        players: list[Player] | None = None,
+        markers: list[MarkerData] | None = None,
+    ) -> None:
         """
         Mass send out of markers to be deleted to each of given players
         """
         if players is None:
-            players =[]
+            players = []
         if markers is None:
             markers = []
         for player in players:
             await player._delete_marker(markers)
 
     async def mass_button_update(
-        self,
-        players:list[Player]| None =None,
-        buttons:list[Button]|None = None
-    )->None:
+        self, players: list[Player] | None = None, buttons: list[Button] | None = None
+    ) -> None:
         """
         Mass send out of buttons to be updated to each of given players
         """
         if players is None:
-            players =[]
+            players = []
         if buttons is None:
             buttons = []
         for player in players:
             await player._update_button(buttons)
 
     async def mass_button_delete(
-        self,
-        players:list[Player]| None =None,
-        buttons: list[Button]|None = None
-    )->None:
+        self, players: list[Player] | None = None, buttons: list[Button] | None = None
+    ) -> None:
         """
         Mass send out of buttons to be deleted to each of given players
         """
         if players is None:
-            players =[]
+            players = []
         if buttons is None:
             buttons = []
         for player in players:
