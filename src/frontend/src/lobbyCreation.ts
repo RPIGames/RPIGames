@@ -165,7 +165,10 @@ async function createLobby() {
 
     fullForm.requestSubmit();
 
-    if (!fullForm.reportValidity()) return;
+    if (!fullForm.reportValidity()){
+        showErrorMessages();
+        return;
+    }
 
     //get lobby name value, throw error if it doesn't exist
     const lobbyName = (
@@ -229,4 +232,15 @@ async function createLobby() {
     globalThis.currentLobby = createdLobby;
     localStorage.setItem("currentLobby", JSON.stringify(createdLobby));
     await setPageContent("gameLobbyInfo");
+}
+
+//show error text for invalid inputs
+function showErrorMessages(){
+    //get and loop over all invalid input fields
+    const inputList = document.querySelectorAll(".lobby-input:user-invalid") as NodeListOf<HTMLInputElement>
+    for(const input of inputList){
+        //get and show validation text in element that would contain error text
+        const errorField=input.nextElementSibling as HTMLSpanElement;
+        errorField.textContent=input.validationMessage;
+    }
 }
