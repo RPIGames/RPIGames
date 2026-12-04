@@ -3,15 +3,15 @@
 
 for (( i=0; i<10; i++ ));
 do
-  ./utils/make_and_fill_lobby.sh 7 > /dev/null
+  ./scripts/utils/make_and_fill_lobby.sh 7 > /dev/null
 done
 
 for (( i=0; i<5; i++ ));
 do
-  ./utils/make_and_fill_lobby.sh 6 > /dev/null
+  ./scripts/utils/make_and_fill_lobby.sh 6 > /dev/null
 done
 
 for (( i=0; i<3; i++ ));
 do
-  ./utils/make_and_fill_lobby.sh 0 > /dev/null
+  ./scripts/utils/make_and_fill_lobby.sh 0 > /dev/null
 done

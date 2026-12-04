@@ -3,5 +3,5 @@
 
 for (( i=0; i<$2; i++ ));
 do
-  ./utils/join_lobby.sh "$( ./utils/make_user.sh )" "$1"
+  ./scripts/utils/join_lobby.sh "$( ./scripts/utils/make_user.sh )" "$1"
 done
