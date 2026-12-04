@@ -8,5 +8,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4.4.0
-      - name: ruff-action
-        uses: astral-sh/ruff-action@v4.1.0
+      - name: Setup UV
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: ${{ github.workspace }}/src/backend
+      - name: Test backend
+        run: uv check --project src/backend
+        working-directory: ${{ github.workspace }}
