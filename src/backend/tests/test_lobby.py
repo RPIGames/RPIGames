@@ -67,6 +67,7 @@ def test_create_lobby():
     assert response.json()["name"] == "Test Lobby"
     assert "max_members" in response.json()
 
+
 def test_get_single_lobby():
     """Tests the /single endpoint"""
     auth = create_quick_user()
@@ -78,6 +79,7 @@ def test_get_single_lobby():
 
     response = client.get("/latest/lobby/single", params={"lobby_id": str(UUID(int=0))})
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
 
 def test_leave_lobby():
     """Tests the /leave endpoint"""
