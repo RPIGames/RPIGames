@@ -69,12 +69,7 @@ class SampleGame(Game):
             await hider.send_notification(
                 """The seekers have been released. Good luck. """
             )
-            hider.assign_button(
-                "button_join",
-                self.button_found_me,
-                selection=self.seekers,
-                button_name="Found Me",
-            )
+            
 
     async def join_lobby(self, player: Player) -> None:
         if self.game_started:
