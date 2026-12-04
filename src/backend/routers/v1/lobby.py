@@ -114,14 +114,18 @@ async def make_lobby(
         response.status_code = status.HTTP_400_BAD_REQUEST
         return ErrorResponse(error=f"{body.game_type_id} is not a valid game_id")
 
-    created_lobby = Lobby(
-        game_name=body.game_type_id,
-        game_settings=body.game_config,
-        leader=Player(player.uuid),
-        lobby_size=body.game_capacity,
-        name=body.name,
-        secret=body.secret,
-    )
+    try:
+        created_lobby = Lobby(
+            game_name=body.game_type_id,
+            game_settings=body.game_config,
+            leader=Player(player.uuid),
+            lobby_size=body.game_capacity,
+            name=body.name,
+            secret=body.secret,
+        )
+    except (ValueError, TypeError) as e:
+        response.status_code = status.HTTP_400_BAD_REQUEST
+        return ErrorResponse(error=str(e))
     return mk_lobby_response_from_lobby(created_lobby)
 
 
