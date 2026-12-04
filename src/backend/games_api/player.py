@@ -111,8 +111,8 @@ class Player:
         self,
         chatroom_id: UUID,
         chatroom_name: str,
-        read_permission=True,
-        send_permission=True,
+        read_permission: bool = True,
+        send_permission: bool = True,
     ):
         """
         Updates a chatroom to the player, so that the player can see it.
@@ -158,6 +158,7 @@ class Player:
         timer_id: UUID,
         timer_end: datetime,
         timer_name: str = "Untitled Timer",
+        /,
         timer_end_function: Callable[[], Awaitable[Any]] | None = None,
         disappear_on_completion: bool = True,
     ) -> tuple[TimerData, Callable[[], Awaitable[Any]] | None]:

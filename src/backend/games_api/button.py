@@ -34,10 +34,10 @@ class Button:
             args = False
         else:
             args = True
-        return ButtonData(id=self.uuid, name=self.button_name, needs_arguments=args)
+        return ButtonData(id=self.button_id, name=self.name, needs_arguments=args)
 
     def get_uuid(self) -> UUID:
-        return self.uuid
+        return self.button_id
 
     async def button_fetch_args(self, player_id: Player) -> list[list[str]]:
         """
