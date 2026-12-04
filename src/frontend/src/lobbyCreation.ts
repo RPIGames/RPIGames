@@ -18,16 +18,21 @@ const gameData = new Map<string, GameInfo>();
 export async function initializeLobbyCreationPage() {
     await setupGameData();
     await makeButtonsInteractable();
+    addInputErrorHandlers();
 
     //don't show error bubbles on form invalidation
     const fullForm = document.querySelector(
         ".create-lobby-wrapper",
     ) as HTMLFormElement;
 
-    fullForm.addEventListener('invalid', (event) => {
-        event.preventDefault();
-    }, true);
-    fullForm.addEventListener('submit', (event) => {
+    fullForm.addEventListener(
+        "invalid",
+        (event) => {
+            event.preventDefault();
+        },
+        true,
+    );
+    fullForm.addEventListener("submit", (event) => {
         event.preventDefault();
     });
 }
@@ -54,7 +59,7 @@ async function setupGameData() {
         gameTypeSelect.append(gameOption);
     }
 
-    gameTypeSelect.addEventListener("input", () => {
+    gameTypeSelect.addEventListener("input", async () => {
         if (gameTypeSelect.value !== "internal_default") {
             //remove default "select game type" option, if it was selected
             const defaultOption = document.getElementById(
@@ -74,7 +79,8 @@ async function setupGameData() {
                 gameTypeSelect.value,
             ) as GameInfo;
 
-            updateCreateLobbyGameOptions(currentGameOption);
+            await updateCreateLobbyGameOptions(currentGameOption);
+            addInputErrorHandlers();
         }
     });
 }
@@ -137,6 +143,20 @@ async function updateCreateLobbyGameOptions(currentGame: GameInfo) {
     }
 }
 
+/**
+ Makes all lobby-inputs show error message when input changes (if input invalid)
+ */
+function addInputErrorHandlers() {
+    const inputList = document.querySelectorAll(
+        ".lobby-input",
+    ) as NodeListOf<HTMLInputElement>;
+    for (const input of inputList) {
+        input.oninput = () => {
+            editErrorMessage(input);
+        };
+    }
+}
+
 //Adds event listeners for buttons on page
 async function makeButtonsInteractable() {
     //Return to lobby page button
@@ -165,8 +185,14 @@ async function createLobby() {
 
     fullForm.requestSubmit();
 
-    if (!fullForm.reportValidity()){
-        showErrorMessages();
+    if (!fullForm.reportValidity()) {
+        //get all invalid inputs and show error message
+        const inputList = document.querySelectorAll(
+            ".lobby-input:user-invalid",
+        ) as NodeListOf<HTMLInputElement>;
+        for (const input of inputList) {
+            editErrorMessage(input);
+        }
         return;
     }
 
@@ -235,12 +261,8 @@ async function createLobby() {
 }
 
 //show error text for invalid inputs
-function showErrorMessages(){
-    //get and loop over all invalid input fields
-    const inputList = document.querySelectorAll(".lobby-input:user-invalid") as NodeListOf<HTMLInputElement>
-    for(const input of inputList){
-        //get and show validation text in element that would contain error text
-        const errorField=input.nextElementSibling as HTMLSpanElement;
-        errorField.textContent=input.validationMessage;
-    }
+function editErrorMessage(input: HTMLInputElement) {
+    //get and show validation text in element that would contain error text
+    const errorField = input.nextElementSibling as HTMLSpanElement;
+    errorField.textContent = input.validationMessage;
 }
