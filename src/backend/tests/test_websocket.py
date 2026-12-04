@@ -26,8 +26,8 @@ async def test_websocket_authenticate():
     with client.websocket_connect("/v1/websocket/") as websocket:
         websocket.send_text(ClientAuthenticationMessage(token=user).model_dump_json())
         _data = await websocket_timeout_recieve(websocket, 0.5)
-        #assert data is not None
-        #ServerConnectionStatusMessage.model_validate_json(data)
+        # assert data is not None
+        # ServerConnectionStatusMessage.model_validate_json(data)
 
 
 @pytest.mark.asyncio
@@ -38,8 +38,8 @@ async def test_websocket_bogus_authenticate_token():
                 ClientAuthenticationMessage(token=header).model_dump_json()
             )
             _data = await websocket_timeout_recieve(websocket, 0.5)
-            #assert data is not None
-            #ServerConnectionStatusMessage.model_validate_json(data)
+            # assert data is not None
+            # ServerConnectionStatusMessage.model_validate_json(data)
 
 
 @pytest.mark.asyncio

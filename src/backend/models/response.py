@@ -45,6 +45,7 @@ class PublicUserInfoResponse(PublicUserInfo):
 class PrivateUserInfoResponse(PrivateUserInfo):
     pass
 
+
 class LobbyResponse(BaseModel):
     id: UUID
     name: str
@@ -52,6 +53,7 @@ class LobbyResponse(BaseModel):
     curr_members: int
     needs_secret: bool
     players: list[PublicUserInfo]
+
 
 ConfigType = Literal["string", "number", "boolean"]
 

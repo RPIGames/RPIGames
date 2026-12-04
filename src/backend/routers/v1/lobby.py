@@ -50,8 +50,9 @@ def mk_lobby_response_from_lobby(lobby: Lobby) -> LobbyResponse:
         max_members=lobby.capacity,
         curr_members=len(lobby._players),
         needs_secret=lobby.secret is not None,
-        players=player_list
+        players=player_list,
     )
+
 
 @router.get("/single")
 def get_lobbies(
@@ -68,6 +69,7 @@ def get_lobbies(
     lobby = GLOBAL_LOBBY_MAP[lobby_id]
 
     return mk_lobby_response_from_lobby(lobby)
+
 
 @router.get("/all")
 def get_all_lobbies() -> list[LobbyResponse]:
@@ -114,14 +116,18 @@ async def make_lobby(
         response.status_code = status.HTTP_400_BAD_REQUEST
         return ErrorResponse(error=f"{body.game_type_id} is not a valid game_id")
 
-    created_lobby = Lobby(
-        game_name=body.game_type_id,
-        game_settings=body.game_config,
-        leader=Player(player.uuid),
-        lobby_size=body.game_capacity,
-        name=body.name,
-        secret=body.secret,
-    )
+    try:
+        created_lobby = Lobby(
+            game_name=body.game_type_id,
+            game_settings=body.game_config,
+            leader=Player(player.uuid),
+            lobby_size=body.game_capacity,
+            name=body.name,
+            secret=body.secret,
+        )
+    except (ValueError, TypeError) as e:
+        response.status_code = status.HTTP_400_BAD_REQUEST
+        return ErrorResponse(error=str(e))
     return mk_lobby_response_from_lobby(created_lobby)
 
 
@@ -145,6 +151,7 @@ async def join_lobby(
 
     If the lobby is a secret lobby, pass the lobby_secret parameter with the password to the lobby.
     """
+    print(body.model_dump_json())
 
     lobby_id = PLAYER_TO_LOBBY_MAP.get(player.uuid)
 

@@ -1,5 +1,6 @@
 import { sendUINotification } from "./notifications.js";
 import type {
+    ChangeNameRequest,
     LobbyJoinRequest,
     LobbyResponse,
     MakeLobbyRequest,
@@ -156,6 +157,22 @@ export async function getAllLobbies(): Promise<LobbyResponse[]> {
     return (await response.json()) as LobbyResponse[];
 }
 
+/**
+ * Changes the current user's name. The new name must be a valid name.
+ */
+export async function changeSelfName(name: string): Promise<Response> {
+    const body: ChangeNameRequest = {
+        new_name: name,
+    };
+
+    const url = new URL("/api/v1/user/change_name", location.href);
+
+    return fetch(url, {
+        method: "POST",
+        headers: [getAuthHeader(), ["Content-Type", "application/json"]],
+        body: JSON.stringify(body),
+    });
+}
 /**
  * Gets a single lobby.
  *
@@ -648,7 +665,7 @@ navigator.geolocation.watchPosition(
 );
 
 function sendPosition(position: GeolocationPosition) {
-    console.log("got position", position);
+    //console.log("got position", position);
     if (webSocketAuthenticated) {
         const to_send: ClientSendLocationMessage = {
             type: "map",
@@ -674,9 +691,11 @@ function sendPosition(position: GeolocationPosition) {
         }
         webSocket.send(JSON.stringify(to_send));
     } else {
+        /*
         console.error(
             "could not send geolocation data because websocket is not authenticated at: ",
             position.timestamp,
         );
+        */
     }
 }

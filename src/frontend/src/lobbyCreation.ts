@@ -255,7 +255,7 @@ async function createLobby() {
     );
 
     //join lobby in frontend
-    currentLobby = createdLobby;
-    localStorage.setItem("currentLobby", createdLobby.id);
-    await setPageContent("game", "", "game-main");
+    globalThis.currentLobby = createdLobby;
+    localStorage.setItem("currentLobby", JSON.stringify(createdLobby));
+    await setPageContent("gameLobbyInfo");
 }

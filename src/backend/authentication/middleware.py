@@ -97,7 +97,9 @@ def optional_authorization(
 
 
 def require_authorization(
-    possible_auth: Annotated[games_api.player.Player | None, Depends(optional_authorization)],
+    possible_auth: Annotated[
+        games_api.player.Player | None, Depends(optional_authorization)
+    ],
 ) -> games_api.player.Player:
     """
     This dependency forces the user to have a valid, active, user session,
