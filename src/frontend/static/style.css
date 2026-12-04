@@ -312,10 +312,6 @@ button {
     font-size: 20px;
 }
 
-.create-lobby-wrapper input{
-    margin-bottom:20px;
-}
-
 .create-lobby-wrapper select{
    height:50px;
    font-size: 20px;
@@ -339,6 +335,24 @@ button {
     width:clamp(180px,50%,300px);
 }
 
+.create-input-error{
+    color:red;
+    margin-top: 0;
+    margin-bottom:20px;
+    opacity: 0%;
+    height:0;
+    grid-column: 1/-1;
+    text-align: center;
+}
+
+/*Show error message if lobby input is invalid*/
+.lobby-input:user-invalid+ .create-input-error{ 
+    opacity: 100%;
+    height:auto;
+    margin-bottom: 10px;
+}
+
+
 .lobby-input:user-invalid{
     border: 2px solid red;
 }
@@ -348,7 +362,7 @@ button {
     display: grid;
     grid-template-columns:45% 55%;
     width:100%;
-    gap:10px;
+    column-gap: 10px;
 }
 
 .create-lobby-input-wrapper label{
