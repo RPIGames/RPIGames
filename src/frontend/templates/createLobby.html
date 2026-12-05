@@ -3,12 +3,14 @@
     <div id="lobbies-topbar" class="flex justify-between center-align">
       <h1>Create Lobby</h1>
     </div>
-    <div class="lobby-middle-content create-lobby-wrapper">
+    <form class="lobby-middle-content create-lobby-wrapper">
         <label for="username">Lobby Name</label>
-        <input class="lobby-input" type="text" name="username" id="username-input" />
+        <input class="lobby-input" type="text" name="username" required id="username-input" />
+        <span class="create-input-error" id="error-username-input"></span>
 
         <label for="password">Password (optional)</label>
         <input class="lobby-input" type="text" name="password" id="password-input" />
+        <span class="create-input-error" id="error-password-input"></span>
 
         <select id="game-type-select">
             <option id="default-game-option" value="internal_default" selected>
@@ -20,7 +22,7 @@
         <div id="create-game-settings-wrapper">
 
         </div>
-    </div>
+    </form>
     <div id="lobby-footer" class="flex">
       <div class="lobby-button-wrapper">
         <button id="return-lobby-list">Back</button>
@@ -33,20 +35,24 @@
   <template id="max-input-template">
     <div class="create-lobby-input-wrapper">
       <label for="maxPlayers">Max Players</label>
-      <input class="lobby-input input-number" type="number" name="maxPlayers" id="max-player-input" />
+      <input class="lobby-input input-number" required type="number" name="maxPlayers" id="max-player-input" />
+      <span class="create-input-error" id="error-max-player-input"></span>
+
     </div>
   </template>
 
   <template id="input-template-number">
     <div class="create-lobby-input-wrapper">
       <label for=""></label>
-      <input class="lobby-input input-number" type="number" name="" />
+      <input class="lobby-input input-number" required type="number" name="" />
+      <span class="create-input-error" id="error-max-player-input"></span>
     </div>
   </template>
 
   <template id="input-template-string">
     <div class="create-lobby-input-wrapper">
       <label for=""></label>
-      <input class="lobby-input" type="string" name="" />
+      <input class="lobby-input" required type="string" name="" />
+      <span class="create-input-error" id="error-max-player-input"></span>
     </div>
   </template>
