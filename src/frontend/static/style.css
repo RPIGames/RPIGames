@@ -282,10 +282,8 @@ button {
 
 .lobby-middle-content{
     overflow-y: scroll;
-    border-radius: 10px;
     height: 100%;
 }
-
 
 .lobby-wrapper{
     display: flex;
@@ -392,6 +390,10 @@ button {
     border-top: solid 1px var(--color-neutral-200);
     border-bottom: solid 1px var(--color-neutral-200);
     background-color: var(--color-white);
+}
+
+.card:first-child{
+    border-top: none;
 }
 
 .card.selected{
