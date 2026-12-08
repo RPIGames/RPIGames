@@ -164,7 +164,7 @@ async function makeButtonsInteractable() {
         "return-lobby-list",
     ) as HTMLButtonElement;
     returnButton.addEventListener("click", () => {
-        setPageContent("lobbies", "", "lobby-main");
+        setPageContent("lobbyList");
     });
 
     //Create lobby page button

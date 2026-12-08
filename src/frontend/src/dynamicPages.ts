@@ -35,15 +35,15 @@ let activeWindow = "home";
 retrieves content from a template page
  * @param pageLocation - name of html file containing page (w/o file extension)
  * @param divId - id of html element to retrieve. If empty, defaults to pageLocation
- * @param leaveAsTemplate - bool to determine if an HTML element should be returned
-    as an HTML element or left in template form. Defaults to returning an HTML element
- * @returns HTML Element or HTML template depending on value of leaveAsTemplate
+ * @param returnFullTemplate - bool to determine if the first HTML element in the template 
+ * should be returned or if the entire template should be returned. Defaults to returning the HTML element
+ * @returns first HTML Element in template or HTML template itself depending on value of leaveAsTemplate
 */
 export async function getPageContent(
     pageLocation: NonNullable<string>,
     divId?: string,
-    leaveAsTemplate: boolean = false,
-): Promise<HTMLTemplateElement | HTMLElement | null> {
+    returnFullTemplate: boolean = false,
+): Promise<HTMLTemplateElement | HTMLElement> {
     //use div with same name as location, if null
     if (!divId) {
         divId = pageLocation;
@@ -61,17 +61,22 @@ export async function getPageContent(
     const pageHTML = parser.parseFromString(pageText, "text/html");
 
     if (pageHTML) {
-        const htmlTemplate = pageHTML.querySelector(
+        const htmlTemplate: HTMLTemplateElement | null = pageHTML.querySelector(
             `#${divId}`,
-        ) as HTMLTemplateElement;
-        if (leaveAsTemplate) {
+        );
+
+        if (!htmlTemplate) {
+            throw `Can't find template with divId ${divId}!`;
+        }
+
+        if (returnFullTemplate) {
             return htmlTemplate;
         } else {
             //convert template to an html element
             return htmlTemplate.content.firstElementChild as HTMLElement;
         }
     } else {
-        return null;
+        throw "Cannot parse pageHTML!";
     }
 }
 
@@ -81,7 +86,6 @@ If page location changes, initializes new page
  * @param pageLocation - name of html file containing page (w/o file extension)
  * @param parentDivId - id of html element to insert content into. If empty, defaults to centerContent
  * @param divId - id of html element to retrieve. If empty, defaults to pageLocation
-    as an HTML element or left in template form. Defaults to returning an HTML element
 */
 export async function setPageContent(
     pageLocation: NonNullable<string>,
@@ -165,7 +169,7 @@ async function initializeNewPage(pageLocation: string) {
     }
 
     switch (pageLocation) {
-        case "lobbies": {
+        case "lobbyList": {
             initializeLobbyListPage();
             break;
         }
