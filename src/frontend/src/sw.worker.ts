@@ -21,7 +21,7 @@ async function requestFallback(fallbackUrl: URL) {
     // when even the fallback response is not available,
     // there is nothing we can do, but we must always
     // return a Response object
-    return new Response("Network error happened", {
+    return new Response("Web Server could not be reached", {
         status: 408,
         headers: { "Content-Type": "text/plain" },
     });
@@ -68,6 +68,50 @@ async function cacheFirst(
         return responseFromNetwork;
     } catch (_error) {
         return requestFallback(fallbackUrl);
+    }
+}
+
+// Requests from the server. If available, caches the response and returns it. If the server isn't available, returns the cached result.
+async function cacheSecond(
+    request: Request,
+    preloadResponsePromise: Promise<Response>,
+) {
+    // First try to use the preloaded response, if it's there
+    // NOTE: Chrome throws errors regarding preloadResponse, see:
+    // https://bugs.chromium.org/p/chromium/issues/detail?id=1420515
+    // https://github.com/mdn/dom-examples/issues/145
+    // To avoid those errors, remove or comment out this block of preloadResponse
+    // code along with enableNavigationPreload() and the "activate" listener.
+    const preloadResponse = await preloadResponsePromise;
+    if (preloadResponse) {
+        console.log(`status ${preloadResponse}`);
+
+        // store the preloaded response in the cache
+        putInCache(request, preloadResponse.clone());
+        return preloadResponse;
+    }
+
+    // Next try to get the resource from the network
+    try {
+        const responseFromNetwork = await fetch(request.clone());
+
+        // response may be used only once
+        // we need to save clone to put one copy in cache
+        // and serve second one
+        putInCache(request, responseFromNetwork.clone());
+        return responseFromNetwork;
+    } catch (_error) {
+        // As a last ditch effort, try to get the resource from the cache
+        const responseFromCache = await caches.match(request);
+        if (responseFromCache) {
+            return responseFromCache;
+        }
+
+
+        return new Response("Web Server could not be reached", {
+            status: 408,
+            headers: { "Content-Type": "text/plain" },
+        });
     }
 }
 
@@ -120,9 +164,9 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
-    // ignore requests to the backend API
+    // cache for later requests to the backend api
     if (new URL(event.request.url).pathname.startsWith("/api/")) {
-        return;
+        cacheSecond(event.request, event.preloadResponse);
     }
 
     event.respondWith(
