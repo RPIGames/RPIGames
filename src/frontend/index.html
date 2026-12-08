@@ -18,16 +18,18 @@
       <div class="flex menu-wrapper">
         <div class="nav-user" id="username">Signed Out</div>
         <button class="hamburgerButton">
-          <img id="hamburgerOpen" src="/static/hamburger.svg"/>
-          <img id="hamburgerClose" src="/static/close.svg"/>
+          <img id="hamburgerOpen" class="invertImage" src="/static/hamburger.svg"/>
+          <img id="hamburgerClose" class="invertImage" src="/static/close.svg"/>
         </button>
       </div>
     </div>
+    
       <div id="sidenav">
-        <button class="pageChange" data-url="home" data-div="">Home</button>
-        <button class="pageChange" data-url="lobbies" data-div="lobby-main">Lobbies</button>
-        <button class="pageChange" data-url="chat" data-div="">Chat</button>
+        <button class="pageChange" data-url="home">Home</button>
+        <button class="pageChange" data-url="lobbyList">Lobbies</button>
+        <button class="pageChange" data-url="settings">Settings</button>
       </div>
+
     <div id="middle-div" class="flex w-max h-max p-8 h-windowMax">
       <div id="center-wrapper" class="w-max">
         <div id="center-content">
@@ -37,10 +39,36 @@
     <div id="notification-box"></div>
     </div>
 
+      <div id="game-bottom-button-wrapper">
+        <button class="pageChange" id="bottomButton-lobbyInfo" data-url="gameLobbyInfo" title="Lobby Info">
+          <img class="invertImage" src="./static/bottom-info.svg">
+        </button>
+
+        <button class="pageChange" id="bottomButton-chat" title="Chat" data-url="chat">
+          <img class="invertImage" src="./static/bottom-chat.svg">
+        </button>
+
+        <button class="pageChange" id="bottomButton-scoreboard" data-url="scoreboard" title="Scoreboard">
+          <img class="invertImage" src="./static/bottom-scoreboard.svg">
+        </button>
+
+        <button class="pageChange" id="bottomButton-buttons" data-url="buttons" title="Game Buttons">
+          <img class="invertImage" src="./static/bottom-buttons.svg">
+        </button>
+
+        <button class="pageChange" id="bottomButton-timers"data-url="timers" title="Timers">
+          <img class="invertImage" src="./static/bottom-timer.svg">
+        </button>
+
+        <button class="pageChange" id="bottomButton-map" data-url="map" title="Map">
+          <img class="invertImage" src="./static/bottom-map.svg">
+        </button>
+      </div>
+
     <footer id="footer">
       <ul id="footer-links" class="footer-linkbox">
         <li id="footer-links-privacy-policy">
-          <button class="pageChange linkButton" data-url="privacy" data-div="">Privacy Policy</button>
+          <button class="pageChange linkButton" data-url="privacy">Privacy Policy</button>
         </li>
         <li id="footer-links-github">
           <a href="https://github.com/RPIGames/RPIGames/" referrerpolicy="no-referrer" rel="external">Github Repository</a>

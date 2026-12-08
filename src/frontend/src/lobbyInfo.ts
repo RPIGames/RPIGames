@@ -103,7 +103,7 @@ export async function leaveLobby(returnHome: boolean = true) {
         localStorage.removeItem("currentLobby");
         console.log("Lobby left successfully!");
         if (returnHome) {
-            setPageContent("lobbies", "", "lobby-main");
+            setPageContent("lobbyList");
         } else {
             hideBottomButtonSection();
         }
