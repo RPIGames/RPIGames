@@ -8,6 +8,7 @@ from uuid import UUID
 
 from fastapi import status
 
+from models.response import LobbyResponse
 from .helper import (
     client,
     create_quick_lobby,

@@ -2,7 +2,8 @@
 This router file contains definitions for the /ws endpoints of the API.
 """
 
-from typing import Literal, Callable
+from typing import Literal
+from collections.abc import Callable
 from uuid import UUID
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
@@ -194,8 +195,8 @@ class ConnectionManager:
         if lobby is None:
             return
         game = lobby._game
-        author_id, room_id, message = game.parse_message(player_id, message.room_id, message.message)
-        await cls.send_message(lobby._uuid, author_id, room_id, message)
+        author_id, room_id, message_str = await game.parse_message(player_id, message.room_id, message.message)
+        await cls.send_message(lobby._uuid, author_id, room_id, message_str)
 
     @classmethod
     async def send_message(cls, lobby_id: UUID, author_id: UUID, room_id: UUID, message: str) -> None:
@@ -251,7 +252,7 @@ class ConnectionManager:
         if player_id is None:
             return
         player = Player(player_id)
-        player._set_location(location.location)
+        await player._set_location(location.location)
 
     ##############################################################################
     ########################### BUTTON ###########################################
