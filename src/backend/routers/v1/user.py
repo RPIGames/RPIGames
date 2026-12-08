@@ -28,6 +28,42 @@ router = APIRouter(
     tags=["user"],
 )
 
+def make_player_response_from_player(player: Player) -> PublicUserInfoResponse:
+
+    leader = False
+    lobby = get_players_lobby(player)
+    lobby_id = None
+    if lobby is not None:
+        lobby_id = lobby._uuid
+        if lobby.leader == player:
+            leader = True
+
+    return PublicUserInfoResponse(
+        id=player.uuid,
+        name=player.get_name(),
+        leader=leader,
+        lobby_id=lobby_id,
+    )
+
+
+
+def make_player_response_from_player(player: Player) -> PublicUserInfoResponse:
+
+    leader = False
+    lobby = get_players_lobby(player)
+    lobby_id = None
+    if lobby is not None:
+        lobby_id = lobby._uuid
+        if lobby.leader == player:
+            leader = True
+
+    return PublicUserInfoResponse(
+        id=player.uuid,
+        name=player.get_name(),
+        leader=leader,
+        lobby_id=lobby_id,
+    )
+
 
 def make_player_response_from_player(player: Player) -> PublicUserInfoResponse:
 

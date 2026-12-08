@@ -85,7 +85,7 @@ Gooie
 
 
     50%{
-        transform: scale(1.2, 0.5) translate(0, 45%); 
+        transform: scale(1.2, 0.5) translate(0, 45%);
     }
 
 
@@ -348,7 +348,7 @@ button {
 }
 
 /*Show error message if lobby input is invalid*/
-.lobby-input:user-invalid+ .create-input-error{ 
+.lobby-input:user-invalid+ .create-input-error{
     opacity: 100%;
     height:auto;
     margin-bottom: 10px;

@@ -58,7 +58,7 @@ class Player:
         return self.uuid.__hash__()
 
     # when websockets are implemented fix deal with right type of location
-    def _set_location(self, new_location: LocationData) -> None:
+    async def _set_location(self, new_location: LocationData) -> None:
         """
         Sets the location of the player.
         """
