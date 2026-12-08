@@ -63,10 +63,10 @@ export async function getPageContent(
     if (pageHTML) {
         const htmlTemplate: HTMLTemplateElement | null = pageHTML.querySelector(
             `#${divId}`,
-        ) 
+        );
 
-        if(!htmlTemplate){
-            throw `Can't find template with divId ${divId}!`
+        if (!htmlTemplate) {
+            throw `Can't find template with divId ${divId}!`;
         }
 
         if (returnFullTemplate) {
