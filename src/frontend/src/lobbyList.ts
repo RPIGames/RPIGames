@@ -260,7 +260,7 @@ async function setupLeaveLobbyModal() {
     const leaveModal = (await getPageContent(
         "lobbyList",
         "lobby-leave-modal",
-    )) as HTMLTemplateElement;
+    )) as HTMLElement;
     centerContent.appendChild(leaveModal);
 
     //set up button to leave lobby modal
@@ -291,7 +291,7 @@ async function setupPasswordModal(lobby: LobbyResponse) {
     const passwordModal = (await getPageContent(
         "lobbyList",
         "lobby-password-modal",
-    )) as HTMLTemplateElement;
+    )) as HTMLElement;
     centerContent.appendChild(passwordModal);
 
     //password input field

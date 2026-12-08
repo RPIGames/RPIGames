@@ -43,7 +43,7 @@ export async function getPageContent(
     pageLocation: NonNullable<string>,
     divId?: string,
     returnFullTemplate: boolean = false,
-): Promise<HTMLTemplateElement | HTMLElement | null> {
+): Promise<HTMLTemplateElement | HTMLElement> {
     //use div with same name as location, if null
     if (!divId) {
         divId = pageLocation;
@@ -76,7 +76,7 @@ export async function getPageContent(
             return htmlTemplate.content.firstElementChild as HTMLElement;
         }
     } else {
-        return null;
+        throw "Cannot parse pageHTML!";
     }
 }
 
