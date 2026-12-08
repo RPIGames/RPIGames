@@ -2,12 +2,11 @@
 This router file contains definitions for the /ws endpoints of the API.
 """
 
-from json import JSONDecodeError
-from typing import Literal
+from typing import Literal, Callable
 from uuid import UUID
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from authentication.middleware import (
     extract_credentials,
@@ -26,7 +25,6 @@ from models.websocket import (
     ScoreboardData,
     ServerAuthenticationErrorMessage,
     ServerDeleteButtonsMessage,
-    ServerDeleteChatroomMessage,
     ServerDeleteMarkerMessage,
     ServerDeleteScoreboardMessage,
     ServerDeleteTimerMessage,
@@ -37,7 +35,12 @@ from models.websocket import (
     ServerUpdateScoreboardMessage,
     ServerUpdateTimerMessage,
     TimerData,
+    ServerConnectionStatusMessage,
+    ClientRequestTimersMessage,
+    ClientRequestScoreboardsMessage, ServerReceiveChatMessage, ServerDeleteChatroomMessage,
 )
+from games_api.player import Player
+from games_api.lobby import get_players_lobby, GLOBAL_LOBBY_MAP
 
 router = APIRouter(
     prefix="/websocket",
@@ -48,77 +51,95 @@ router = APIRouter(
 class ConnectionManager:
     """A Class to manage the websockets for all the different users."""
 
-    def __init__(self):
-        # active_connections is a dictionary from websockets to user ids.
-        # if a websocket points to None, that means it's not authenticated yet
-        self.active_connections: dict[WebSocket, UUID | None] = {}
-        self.callable_map = {}
+    def __new__(cls, *args, **kwargs):
+        raise TypeError(f"{cls.__name__} is a static class and cannot be instantiated.")
 
-    async def handle(self, websocket: WebSocket, message: str):
-        pass
+    @classmethod
+    async def handle(cls, websocket: WebSocket, message: str):
+        for model_type, function in cls.callable_map.items():
+            try:
+                model = model_type.model_validate_json(message, strict=True)
+            except ValidationError:
+                continue
+            await function(websocket, model)
+            break
 
     ##############################################################################
     ########################### CONNECTION #######################################
     ##############################################################################
 
-    async def _connect(self, websocket: WebSocket):
+    @classmethod
+    async def _connect(cls, websocket: WebSocket):
         await websocket.accept()
-        self.active_connections[websocket] = None
+        cls.active_connections[websocket] = None
+        await websocket.send_json(ServerConnectionStatusMessage(status="connection established"))
 
-    def _disconnect(self, websocket: WebSocket):
-        self.active_connections.pop(websocket, None)
+    @classmethod
+    def _disconnect(cls, websocket: WebSocket):
+        cls.active_connections.pop(websocket, None)
 
     ##############################################################################
     ########################### AUTHENTICATION ###################################
     ##############################################################################
 
-    def authenticated(self, player_id: UUID) -> bool:
-        for websocket, pid in self.active_connections.items():
+    @classmethod
+    def authenticated(cls, player_id: UUID) -> bool:
+        for websocket, pid in cls.active_connections.items():
             if pid == player_id:
-                return self._websocket_authenticated(websocket)
+                return cls._websocket_authenticated(websocket)
         return False
 
-    def _websocket_authenticated(self, websocket: WebSocket):
-        return self.active_connections.get(websocket, None) is not None
+    @classmethod
+    def _websocket_authenticated(cls, websocket: WebSocket):
+        return cls.active_connections.get(websocket, None) is not None
 
+    @classmethod
     async def _authenticate(
-        self, websocket: WebSocket, credentials: ClientAuthenticationMessage
-    ) -> bool:
-        if self._websocket_authenticated(websocket):
-            return False
+        cls, websocket: WebSocket, credentials: ClientAuthenticationMessage
+    ) -> None:
+        if cls._websocket_authenticated(websocket):
+            return
         parsed_credentials = extract_credentials(credentials.token)
         if parsed_credentials is None:
             await websocket.send_json(ServerAuthenticationErrorMessage())
-            return False
+            return
         user = None
         # this has to be a for loop because get_session() is a generator.
         for session in get_session():
             user = optional_authorization(parsed_credentials, session)
         if user is None:
             await websocket.send_json(ServerAuthenticationErrorMessage())
-            return False
-        self.active_connections[websocket] = user.uuid
-        return True
+            return
+        cls.active_connections[websocket] = user.uuid
+        await websocket.send_json(ServerConnectionStatusMessage(status="authenticated"))
 
     ##############################################################################
     ########################### TIMER ############################################
     ##############################################################################
 
+    @classmethod
     async def update_timers(
-        self, player_ids: list[UUID], timers: list[TimerData]
+        cls, player_id: UUID, timers: list[TimerData]
     ) -> None:
-        model = ServerUpdateTimerMessage(data=timers)
-        await self._broadcast_model(player_ids, model)
-
-    async def delete_timers(self, player_ids: list[UUID], timers: list[UUID]) -> None:
-        model = ServerDeleteTimerMessage(ids=timers)
-        await self._broadcast_model(player_ids, model)
-
-    async def _request_timers(self, websocket: WebSocket, _) -> None:
-        if not self._websocket_authenticated(websocket):
+        if not timers:
             return
-        timers = []
-        # TODO ADD CODE TO GET THE DATA FOR THE MODELS HERE
+        model = ServerUpdateTimerMessage(data=timers)
+        await cls._send_model(player_id, model)
+
+    @classmethod
+    async def delete_timers(cls, player_id: UUID, timers: list[UUID]) -> None:
+        if not timers:
+            return
+        model = ServerDeleteTimerMessage(ids=timers)
+        await cls._send_model(player_id, model)
+
+    @classmethod
+    async def _request_timers(cls, websocket: WebSocket, _) -> None:
+        player_id = cls._get_uuid(websocket)
+        if player_id is None:
+            return
+        player = Player(player_id)
+        timers = player._timer_request_all()
         model = ServerUpdateTimerMessage(data=timers)
         await websocket.send_json(model)
 
@@ -126,21 +147,34 @@ class ConnectionManager:
     ########################### SCOREBOARD #######################################
     ##############################################################################
 
+    @classmethod
     async def update_scoreboards(
-        self, player_id: UUID, scoreboards: list[ScoreboardData]
+        cls, player_id: UUID, scoreboards: list[ScoreboardData]
     ) -> None:
+        if not scoreboards:
+            return
         model = ServerUpdateScoreboardMessage(data=scoreboards)
-        await self._send_model(player_id, model)
+        await cls._send_model(player_id, model)
 
+    @classmethod
     async def delete_scoreboards(
-        self, player_id: UUID, scoreboards: list[UUID]
+        cls, player_id: UUID, scoreboards: list[UUID]
     ) -> None:
+        if not scoreboards:
+            return
         model = ServerDeleteScoreboardMessage(ids=scoreboards)
-        await self._send_model(player_id, model)
+        await cls._send_model(player_id, model)
 
-    async def _request_scoreboards(self, websocket: WebSocket, _) -> None:
-        scoreboards = []
-        # TODO ADD CODE HERE
+    @classmethod
+    async def _request_scoreboards(cls, websocket: WebSocket, _) -> None:
+        player_id = cls._get_uuid(websocket)
+        if player_id is None:
+            return
+        player = Player(player_id)
+        lobby = get_players_lobby(player)
+        if lobby is None:
+            return
+        scoreboards = lobby._game.scoreboard_get_all(player_id)
         model = ServerUpdateScoreboardMessage(data=scoreboards)
         await websocket.send_json(model)
 
@@ -148,133 +182,171 @@ class ConnectionManager:
     ########################### CHAT #############################################
     ##############################################################################
 
+    @classmethod
     async def _send_chat_message(
-        self, websocket: WebSocket, message: ClientSendChatMessage
+        cls, websocket: WebSocket, message: ClientSendChatMessage
     ) -> None:
-        # TODO ADD CODE HERE
-        pass
+        player_id = cls._get_uuid(websocket)
+        if player_id is None:
+            return
+        player = Player(player_id)
+        lobby = get_players_lobby(player)
+        if lobby is None:
+            return
+        game = lobby._game
+        author_id, room_id, message = game.parse_message(player_id, message.room_id, message.message)
+        await cls.send_message(lobby._uuid, author_id, room_id, message)
 
-    async def send_message(self, room_id: UUID, message: str) -> None:
-        # TODO this function
-        pass
+    @classmethod
+    async def send_message(cls, lobby_id: UUID, author_id: UUID, room_id: UUID, message: str) -> None:
+        lobby = GLOBAL_LOBBY_MAP.get(lobby_id, None)
+        if lobby is None:
+            return
+        player_ids = lobby._game.get_room(room_id)
+        model = ServerReceiveChatMessage(room_id=room_id, author_id=author_id, message=message)
+        for player_id in player_ids:
+            await cls._send_model(player_id, model)
 
+    @classmethod
     async def update_chatrooms(
-        self, player_ids: list[UUID], chatrooms: list[ChatroomData]
+        cls, player_id: UUID, chatrooms: list[ChatroomData]
     ) -> None:
+        if not chatrooms:
+            return
         model = ServerNewChatroomPermissionsMessage(data=chatrooms)
-        await self._broadcast_model(player_ids, model)
+        await cls._send_model(player_id, model)
 
-    async def delete_chatroom(self, player_id: UUID, chatrooms: list[UUID]) -> None:
+    @classmethod
+    async def delete_chatroom(cls, player_id: UUID, chatrooms: list[UUID]) -> None:
         if not chatrooms:
             return
         model = ServerDeleteChatroomMessage(ids=chatrooms)
-        await self._send_model(player_id, model)
-
-    async def delete_chatroom(self, player_id: UUID, chatrooms: list[UUID]) -> None:
-        if not chatrooms:
-            return
-        model = ServerDeleteChatroomMessage(ids=chatrooms)
-        await self._send_model(player_id, model)
+        await cls._send_model(player_id, model)
 
     ##############################################################################
     ########################### MAP ##############################################
     ##############################################################################
 
-    async def update_markers(self, player_ids: UUID, markers: list[MarkerData]) -> None:
-        model = ServerUpdateMarkerMessage(data=markers)
-        await self._send_model(player_ids, model)
-
-    async def delete_markers(self, player_ids: UUID, markers: list[UUID]) -> None:
-        model = ServerDeleteMarkerMessage(ids=markers)
-        await self._send_model(player_ids, model)
-
-    async def _send_location(
-        self, websocket: WebSocket, location: ClientSendLocationMessage
+    @classmethod
+    async def update_markers(
+        cls, player_id: UUID, markers: list[MarkerData]
     ) -> None:
-        # TODO this function
-        pass
+        if not markers:
+            return
+        model = ServerUpdateMarkerMessage(data=markers)
+        await cls._send_model(player_id, model)
+
+    @classmethod
+    async def delete_markers(cls, player_id: UUID, markers: list[UUID]) -> None:
+        if not markers:
+            return
+        model = ServerDeleteMarkerMessage(ids=markers)
+        await cls._send_model(player_id, model)
+
+    @classmethod
+    async def _send_location(
+        cls, websocket: WebSocket, location: ClientSendLocationMessage
+    ) -> None:
+        player_id = cls._get_uuid(websocket)
+        if player_id is None:
+            return
+        player = Player(player_id)
+        player._set_location(location.location)
 
     ##############################################################################
     ########################### BUTTON ###########################################
     ##############################################################################
 
+    @classmethod
     async def _send_button_press(
-        self, websocket: WebSocket, data: ClientSendButtonPressMessage
+        cls, websocket: WebSocket, data: ClientSendButtonPressMessage
     ) -> None:
-        # TODO this function
-        pass
+        raise NotImplementedError()
 
+    @classmethod
     async def update_buttons(
-        self, player_ids: list[UUID], buttons: list[ButtonData]
+        cls, player_id: UUID, buttons: list[ButtonData]
     ) -> None:
+        if not buttons:
+            return
         model = ServerUpdateButtonsMessage(data=buttons)
-        await self._broadcast_model(player_ids, model)
+        await cls._send_model(player_id, model)
 
-    async def delete_buttons(self, player_ids: list[UUID], buttons: list[UUID]) -> None:
+    @classmethod
+    async def delete_buttons(cls, player_id: UUID, buttons: list[UUID]) -> None:
+        if not buttons:
+            return
         model = ServerDeleteButtonsMessage(ids=buttons)
-        await self._broadcast_model(player_ids, model)
+        await cls._send_model(player_id, model)
 
+    @classmethod
     async def _fetch_button_arguments(
-        self, websocket: WebSocket, button: ClientFetchButtonArgumentsMessage
+        cls, websocket: WebSocket, button: ClientFetchButtonArgumentsMessage
     ) -> None:
-        # TODO this function
-        pass
+        raise NotImplementedError()
 
     ##############################################################################
     ########################### NOTIFICATION #####################################
     ##############################################################################
 
+    @classmethod
     async def send_notification(
-        self,
+        cls,
         player_id: UUID,
         text: str,
         native: bool,
         level: Literal["normal", "debug", "warning", "error"] = "normal",
     ) -> None:
         model = ServerSendNotificationMessage(level=level, native=native, text=text)
-        await self._send_model(player_id, model)
+        await cls._send_model(player_id, model)
 
     ##############################################################################
     ########################### HELPERS ##########################################
     ##############################################################################
 
-    async def _broadcast_model(self, player_ids: list[UUID], model: BaseModel) -> None:
-        for player_id in player_ids:
-            await self._send_model(player_id, model)
-
-    async def _send_model(self, player_id: UUID, model: BaseModel):
-        sockets = self._get_websockets(player_id)
+    @classmethod
+    async def _send_model(cls, player_id: UUID, model: BaseModel):
+        sockets = cls._get_websockets(player_id)
         for websocket in sockets:
             await websocket.send_json(model)
 
-    def _get_websockets(self, player_id: UUID) -> list[WebSocket]:
+    @classmethod
+    def _get_websockets(cls, player_id: UUID) -> list[WebSocket]:
         sockets = []
-        for websocket, pid in self.active_connections.items():
+        for websocket, pid in cls.active_connections.items():
             if pid == player_id:
                 sockets.append(websocket)
         return sockets
 
-    async def _broadcast(self, model: BaseModel):
-        for websocket in self.active_connections:
-            await websocket.send_json(model)
+    @classmethod
+    def _get_uuid(cls, websocket: WebSocket) -> UUID | None:
+        return cls.active_connections.get(websocket, None)
 
+    ##############################################################################
+    ########################### CLASS VARIABLES ##################################
+    ##############################################################################
 
-manager = ConnectionManager()
+    active_connections: dict[WebSocket, UUID | None] = {}
 
+    callable_map: dict[type[BaseModel], Callable] = {
+        ClientAuthenticationMessage: _authenticate,
+        ClientRequestTimersMessage: _request_timers,
+        ClientRequestScoreboardsMessage: _request_scoreboards,
+        ClientSendChatMessage: _send_chat_message,
+        ClientSendLocationMessage: _send_location,
+        ClientSendButtonPressMessage: _send_button_press,
+        ClientFetchButtonArgumentsMessage: _fetch_button_arguments,
+    }
 
 @router.websocket("/")
 async def websocket_endpoint(
     websocket: WebSocket,
 ):
-    """This is the only websocket endpoint. All the code for managing the websockets should go in here."""
-    await manager._connect(websocket)
+    """This is the only WebSocket endpoint. All the code for managing the websockets should go in here."""
+    await ConnectionManager._connect(websocket)
     try:
         while True:
-            try:
-                message = await websocket.receive_json()
-                await manager.handle(websocket, message)
-            except JSONDecodeError:
-                pass
-
+            message = await websocket.receive_json()
+            await ConnectionManager.handle(websocket, message)
     except WebSocketDisconnect:
-        manager._disconnect(websocket)
+        ConnectionManager._disconnect(websocket)

@@ -18,23 +18,6 @@ const gameData = new Map<string, GameInfo>();
 export async function initializeLobbyCreationPage() {
     await setupGameData();
     await makeButtonsInteractable();
-    addInputErrorHandlers();
-
-    //don't show error bubbles on form invalidation
-    const fullForm = document.querySelector(
-        ".create-lobby-wrapper",
-    ) as HTMLFormElement;
-
-    fullForm.addEventListener(
-        "invalid",
-        (event) => {
-            event.preventDefault();
-        },
-        true,
-    );
-    fullForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-    });
 }
 
 //Gets game data from backend, adds to select element,
@@ -59,7 +42,7 @@ async function setupGameData() {
         gameTypeSelect.append(gameOption);
     }
 
-    gameTypeSelect.addEventListener("input", async () => {
+    gameTypeSelect.addEventListener("input", () => {
         if (gameTypeSelect.value !== "internal_default") {
             //remove default "select game type" option, if it was selected
             const defaultOption = document.getElementById(
@@ -79,8 +62,7 @@ async function setupGameData() {
                 gameTypeSelect.value,
             ) as GameInfo;
 
-            await updateCreateLobbyGameOptions(currentGameOption);
-            addInputErrorHandlers();
+            updateCreateLobbyGameOptions(currentGameOption);
         }
     });
 }
@@ -143,20 +125,6 @@ async function updateCreateLobbyGameOptions(currentGame: GameInfo) {
     }
 }
 
-/**
- Makes all lobby-inputs show error message when input changes (if input invalid)
- */
-function addInputErrorHandlers() {
-    const inputList = document.querySelectorAll(
-        ".lobby-input",
-    ) as NodeListOf<HTMLInputElement>;
-    for (const input of inputList) {
-        input.oninput = () => {
-            editErrorMessage(input);
-        };
-    }
-}
-
 //Adds event listeners for buttons on page
 async function makeButtonsInteractable() {
     //Return to lobby page button
@@ -172,34 +140,58 @@ async function makeButtonsInteractable() {
         "create-lobby",
     ) as HTMLButtonElement;
     createButton.addEventListener("click", async () => {
-        await createLobby();
+        try {
+            resetInputStyling();
+            await createLobby();
+        } catch (error: unknown) {
+            if (error instanceof validationError) {
+                //iterate over all affected input fields
+                for (const input of error.inputIds) {
+                    //set border of input field to red
+                    const invalidField = document.getElementById(
+                        input,
+                    ) as HTMLInputElement;
+                    invalidField.style.border = "2px solid red";
+                }
+            }
+        }
     });
+}
+
+//error for input field not being filled
+class validationError extends Error {
+    //stores list of input field Ids
+    inputIds: string[];
+    constructor(inputIds: string[], message?: string) {
+        super(message);
+        this.message = `Missing required value for ${inputIds}`;
+        this.name = "Validation Error";
+        Object.setPrototypeOf(this, validationError.prototype);
+        this.inputIds = inputIds;
+    }
+}
+
+//reset all invalid input fields to black
+function resetInputStyling() {
+    //get all input elements
+    const allInputs = document.querySelectorAll("input");
+    if (allInputs.length !== 0) {
+        for (const input of allInputs) {
+            //remove all border styling on elements
+            input.style.border = "";
+        }
+    }
 }
 
 //create lobby and redirect user to game page, if successful
 async function createLobby() {
-    //don't continue if input fields invalid
-    const fullForm = document.querySelector(
-        ".create-lobby-wrapper",
-    ) as HTMLFormElement;
-
-    fullForm.requestSubmit();
-
-    if (!fullForm.reportValidity()) {
-        //get all invalid inputs and show error message
-        const inputList = document.querySelectorAll(
-            ".lobby-input:user-invalid",
-        ) as NodeListOf<HTMLInputElement>;
-        for (const input of inputList) {
-            editErrorMessage(input);
-        }
-        return;
-    }
+    const invalidFields: string[] = [];
 
     //get lobby name value, throw error if it doesn't exist
     const lobbyName = (
         document.getElementById("username-input") as HTMLInputElement
     ).value;
+    if (lobbyName === "") invalidFields.push("username-input");
 
     //get lobby password value, if it exists
     const lobbySecret = (
@@ -211,6 +203,8 @@ async function createLobby() {
         (document.getElementById("max-player-input") as HTMLInputElement).value,
         10,
     );
+    if (!maxPlayers) invalidFields.push("max-player-input");
+
     //get lobby game type
     const lobbyGameType = (
         document.getElementById("game-type-select") as HTMLSelectElement
@@ -232,6 +226,8 @@ async function createLobby() {
         ).value;
 
         //throw error if field empty
+        if (inputValueRaw === "") invalidFields.push(valueName);
+
         let inputValue: string | number | boolean;
 
         //convert input to a number if type is a number
@@ -245,6 +241,10 @@ async function createLobby() {
         gameConfigValues.set(valueName, inputValue);
     }
 
+    if (invalidFields.length !== 0) {
+        throw new validationError(invalidFields);
+    }
+
     //attempt to create lobby in backend
     const createdLobby = await createLobbyBackend(
         lobbyGameType,
@@ -255,14 +255,7 @@ async function createLobby() {
     );
 
     //join lobby in frontend
-    globalThis.currentLobby = createdLobby;
-    localStorage.setItem("currentLobby", JSON.stringify(createdLobby));
-    await setPageContent("gameLobbyInfo");
-}
-
-//show error text for invalid inputs
-function editErrorMessage(input: HTMLInputElement) {
-    //get and show validation text in element that would contain error text
-    const errorField = input.nextElementSibling as HTMLSpanElement;
-    errorField.textContent = input.validationMessage;
+    currentLobby = createdLobby;
+    localStorage.setItem("currentLobby", createdLobby.id);
+    await setPageContent("game", "", "game-main");
 }

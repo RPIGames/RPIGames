@@ -2,8 +2,8 @@
   <div class="red-black-border lobby-wrapper">
     <div id="lobbies-topbar" class="flex justify-between center-align">
       <h1>Lobbies</h1>
-      <button title="Refresh Lobbies" type="button" id="refresh-lobbies">
-        <img class="invertImage" alt="Refresh Lobbies" src="./static/refresh.svg">
+      <button type="button" id="refresh-lobbies">
+        Refresh Lobbies
       </button>
     </div>
     <ul class="lobby-middle-content" id="lobbies-list">
@@ -41,28 +41,14 @@
   </template>
 
 <template id="lobby-password-modal">
-    <div class="lobby-list-modal-wrapper">
-      <div class="lobby-list-modal">
+    <div class="password-modal-wrapper">
+      <div class="password-modal">
         Enter Lobby Password:
         <input class="lobby-password-input lobby-input"></input>
-        <div class="lobby-list-modal-button-wrapper">
+        <div class="password-button-wrapper">
             <button class="cancel-password-button">Cancel</button>
             <p class="password-invalid">Incorrect Password</p>
             <button class="submit-password-button">Submit</button>
-        </div>
-      </div>
-    </div>
-  </template>
-
-  <template id="lobby-leave-modal">
-    <div class="lobby-list-modal-wrapper">
-      <div class="lobby-list-modal">
-        <p>You are currently in a lobby.</p>
-        <p>Leave your current lobby?</p>
-        <div class="lobby-list-modal-button-wrapper">
-            <button class="cancel-leave-button">Cancel</button>
-            <p class="password-invalid">Incorrect Password</p>
-            <button class="submit-leave-button">Leave Lobby</button>
         </div>
       </div>
     </div>

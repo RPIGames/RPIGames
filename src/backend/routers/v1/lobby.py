@@ -5,7 +5,6 @@ of the API.
 
 import random
 from typing import Annotated
-from uuid import UUID
 
 from cryptography.hazmat.primitives import constant_time
 from fastapi import APIRouter, Depends, Response, status
@@ -26,7 +25,6 @@ from models.response import (
     LobbyResponse,
     OkResponse,
 )
-from routers.v1.user import make_player_response_from_player
 
 router = APIRouter(
     prefix="/lobby",
@@ -39,36 +37,13 @@ def mk_lobby_response_from_lobby(lobby: Lobby) -> LobbyResponse:
     This helper function extracts the values needed to
     make a `LobbyResponse` from the `Lobby` passed into it.
     """
-
-    player_list = []
-    for player in lobby.get_players():
-        player_list.append(make_player_response_from_player(player))
-
     return LobbyResponse(
         id=lobby._uuid,
         name=lobby.name,
         max_members=lobby.capacity,
         curr_members=len(lobby._players),
         needs_secret=lobby.secret is not None,
-        players=player_list,
     )
-
-
-@router.get("/single")
-def get_lobbies(
-    lobby_id: UUID,
-    response: Response,
-) -> LobbyResponse | None:
-    """
-    Gets a single lobby's info. If not defined, returns 404.
-    """
-    if lobby_id not in GLOBAL_LOBBY_MAP:
-        response.status_code = status.HTTP_404_NOT_FOUND
-        return None
-
-    lobby = GLOBAL_LOBBY_MAP[lobby_id]
-
-    return mk_lobby_response_from_lobby(lobby)
 
 
 @router.get("/all")
@@ -116,18 +91,14 @@ async def make_lobby(
         response.status_code = status.HTTP_400_BAD_REQUEST
         return ErrorResponse(error=f"{body.game_type_id} is not a valid game_id")
 
-    try:
-        created_lobby = Lobby(
-            game_name=body.game_type_id,
-            game_settings=body.game_config,
-            leader=Player(player.uuid),
-            lobby_size=body.game_capacity,
-            name=body.name,
-            secret=body.secret,
-        )
-    except (ValueError, TypeError) as e:
-        response.status_code = status.HTTP_400_BAD_REQUEST
-        return ErrorResponse(error=str(e))
+    created_lobby = Lobby(
+        game_name=body.game_type_id,
+        game_settings=body.game_config,
+        leader=Player(player.uuid),
+        lobby_size=body.game_capacity,
+        name=body.name,
+        secret=body.secret,
+    )
     return mk_lobby_response_from_lobby(created_lobby)
 
 
@@ -151,7 +122,6 @@ async def join_lobby(
 
     If the lobby is a secret lobby, pass the lobby_secret parameter with the password to the lobby.
     """
-    print(body.model_dump_json())
 
     lobby_id = PLAYER_TO_LOBBY_MAP.get(player.uuid)
 

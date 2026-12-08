@@ -28,17 +28,9 @@ body {
     height:100vh;
 }
 
-#middle-div{
-    overflow-y: scroll;
-}
-
 /* deal with the topbar */
 * {
     --topbar-height: calc(var(--spacing)*24);
-}
-
-.invertImage{
-    filter:brightness(0) invert(1); /*forces image color to be white*/
 }
 
 #topbar {
@@ -64,36 +56,6 @@ body {
     align-items: center;
 }
 
-/*
-Gooie
-*/
-#gooie{
-    margin:20px;
-    cursor:pointer;
-    user-select: none;
-}
-
-#gooie:active{
-        animation: scale 0.5s ease-in-out infinite;
-}
-
-@keyframes scale {
-    10%{
-        transform: scale(1, 1);
-
-    }
-
-
-    50%{
-        transform: scale(1.2, 0.5) translate(0, 45%);
-    }
-
-
-    90%{
-        transform: scale(1, 1);
-    }
-}
-
 /* Hamburger Menu styling */
 
 /* Button Itself */
@@ -108,6 +70,7 @@ Gooie
 
 /* Image on Button */
 .hamburgerButton > img{
+    filter:brightness(0) invert(1); /*forces image color to be white*/
     width: 100%;
     height: 100%;
 }
@@ -133,8 +96,6 @@ Gooie
     font-size: calc(var(--spacing) * 4);
     font-weight: 500;
     text-align: right;
-    overflow-wrap:break-word;
-    word-break: break-all;
 }
 
 button {
@@ -282,8 +243,10 @@ button {
 
 .lobby-middle-content{
     overflow-y: scroll;
+    border-radius: 10px;
     height: 100%;
 }
+
 
 .lobby-wrapper{
     display: flex;
@@ -306,9 +269,12 @@ button {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-top:20px;
-    padding-bottom: 20px;
+    padding:20px;
     font-size: 20px;
+}
+
+.create-lobby-wrapper input{
+    margin-bottom:20px;
 }
 
 .create-lobby-wrapper select{
@@ -331,40 +297,14 @@ button {
     padding:10px;
     height:50px;
     font-size: 20px;
-    width:clamp(180px,50%,300px);
+    width:clamp(190px,50%,300px);
 }
-
-/*Invalid input error message*/
-.create-input-error{
-    color:red;
-    margin-top: 0;
-    margin-bottom:20px;
-    opacity: 0%;
-    height:0;
-    width:90%;
-    grid-column: 1/-1;
-    text-align: center;
-    font-size: 15px;
-}
-
-/*Show error message if lobby input is invalid*/
-.lobby-input:user-invalid+ .create-input-error{
-    opacity: 100%;
-    height:auto;
-    margin-bottom: 10px;
-}
-
-
-.lobby-input:user-invalid{
-    border: 2px solid red;
-}
-
 
 .create-lobby-input-wrapper{
     display: grid;
     grid-template-columns:45% 55%;
     width:100%;
-    column-gap: 10px;
+    gap:10px;
 }
 
 .create-lobby-input-wrapper label{
@@ -375,7 +315,6 @@ button {
     display: flex;
     width: 100%;
     height:50px;
-    font-size:min(20px,5vw);
 }
 .create-lobby-input-wrapper input{
     grid-column: 2/2;
@@ -390,10 +329,6 @@ button {
     border-top: solid 1px var(--color-neutral-200);
     border-bottom: solid 1px var(--color-neutral-200);
     background-color: var(--color-white);
-}
-
-.card:first-child{
-    border-top: none;
 }
 
 .card.selected{
@@ -451,18 +386,13 @@ button {
 }
 
 #refresh-lobbies{
-    height:40px;
-    width:40px;
+    margin-right:10px;
+    height:25px;
     background-color: rgb(199, 0, 0);
     color:white;
-    border-radius: 200px;
-    margin:5px;
-    padding: 5px;
-}
-
-#refresh-lobbies img{
-    width:100%;
-    height:100%;
+    border-radius: 10px;
+    padding-left: 10px;
+    padding-right: 10px;
 }
 
 #refresh-lobbies:hover{
@@ -527,7 +457,7 @@ button {
     display: none;
 }
 
-.lobby-list-modal-button-wrapper{
+.password-button-wrapper{
     display: flex;
     align-items: center;
     justify-content: space-between;    
@@ -537,7 +467,7 @@ button {
 
 /*lobby password modal styling*/
 
-.lobby-list-modal-wrapper{
+.password-modal-wrapper{
     position: absolute;
     background-color: #0000001a;
     top:0;
@@ -549,8 +479,7 @@ button {
     justify-content: center;
 }
 
-.lobby-list-modal{
-    text-align: center;
+.password-modal{
     position: relative;
     font-size:20px;
     background-color: white;
@@ -566,7 +495,7 @@ button {
     border-radius: 20px;
 }
 
-.lobby-list-modal button{
+.password-modal button{
     height:50px;
     width: 100px;
     border-radius: 10px;
@@ -574,12 +503,12 @@ button {
     color:white;
 }
 
-.lobby-list-modal button:hover{
+.password-modal button:hover{
     background-color: rgb(235, 144, 144);
     cursor: pointer;
 }
 
-.lobby-list-modal input{
+.password-modal input{
     border: 2px solid black;
     border-radius: 10px;
     width:90%;
@@ -596,7 +525,7 @@ button {
     display: none;
 }
 
-.lobby-list-modal-button-wrapper{
+.password-button-wrapper{
     display: flex;
     align-items: center;
     justify-content: space-between;    
@@ -604,7 +533,7 @@ button {
     gap:50px;
 }
 
-.lobby-list-modal button img{
+.password-modal button img{
     height:100%;
     width: 100%;
 }
@@ -660,143 +589,6 @@ a:hover {
 
 a:not(:hover) {
     color: var(--text-color);
-}
-
-/*Settings elements*/
-.rename-settings-wrapper{
-    display: flex;
-    align-items: center;
-    gap:10px;
-}
-
-#rename-button {
-    height:50px;
-    background-color: rgb(199, 0, 0);
-    color:white;
-    border-radius: 10px;
-    padding:10px;
-}
-
-.rename-input-wrapper{
-    width: clamp(190px,50%,300px);
-    position:relative;
-}
-
-
-.rename-input-wrapper::after{
-    content:"Username must be 3-50 characters long and can only contain letters, numbers, or spaces";
-    color:red;
-    position:absolute;
-    left:2px;
-    top:50px;
-}
-
-.rename-input-wrapper:has(input:invalid)::after{
-    display: inline;
-}
-
-.rename-input-wrapper:has(input:valid)::after{
-    display: none;
-}
-
-
-#rename-text-box{
-    width:100%;
-}
-
-#rename-text-box:invalid {
-    border:2px solid red;
-}
-
-
-#rename-button:hover{
-    background-color: rgb(235, 144, 144);
-}
-
-/*Game button css*/
-#game-bottom-button-wrapper{
-    height:100px;
-    width:100vw;
-    border:4px solid black;
-    justify-content: space-between;
-    font-size:300px;
-    display: none;
-}
-
-#game-bottom-button-wrapper button{
-    flex:1;
-    background-color: red;
-    height:100%;
-    text-align: center;
-    border:4px solid black;
-    font-size:min(50px,3vw);
-    padding:10px;
-}
-
-#game-bottom-button-wrapper button img{
-    max-width: 100%;
-    max-height: 100%;
-}
-
-#game-bottom-button-wrapper button:hover{
-    background-color: rgb(165, 2, 2);
-}
-
-/*Game css*/
-.game-wrapper{
-    height:100%;
-    padding:10px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    overflow-y: scroll;
-    overflow-x:hidden;
-}
-
-.game-wrapper h1{
-    margin-bottom:10px;
-}
-
-.game-wrapper div{
-    width:100%;
-    text-align: center;
-    font-size:20px;
-}
-
-
-#player-list-wrapper{
-    display: grid;
-    width:100%;
-    grid-template-columns: calc(50% - 3em) 1fr;
-    grid-auto-rows: minmax(30px, auto);
-    column-gap: 10px;
-    padding-right: 20px;
-}
-
-.info-player-name{
-    overflow-wrap: break-word;
-    word-break: break-all;
-    text-align: left;
-    text-indent: 1ch hanging;
-}
-
-.info-player-icon{
-    text-align: right;
-}
-
-.game-wrapper button{
-    margin-top:10px;
-    background-color: red;
-    border:none;
-    color:white;
-    min-height:50px;
-    width:100px;
-    border-radius:500px;
-}
-
-.game-wrapper button:hover{
-    background-color: rgb(165, 2, 2);
 }
 
 /* ~~copied~~ heavily inspired from tailwind css */
@@ -899,8 +691,7 @@ a:not(:hover) {
 }
 
 .h-windowMax{
-    flex:1 1 0;
-    min-height: 0;
+    min-height: calc(100vh - var(--topbar-height) - 31.4px);
 }
 
 .center-align {

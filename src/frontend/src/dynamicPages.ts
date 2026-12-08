@@ -1,28 +1,24 @@
 /*
 Code for dynamically changing the page.
 Exports the following functions:
-    - getPageContent - returns a stored HTML element so it can be manipulated before adding to page
+    - getPageContent - returns a stored HTML element so it can be manipulated before adding to page 
     - setPageContent - sets a section of the page (usually all of centerContent) to contain a stored HTML template
-    - setCurrentLobbyFromBackend - updates global currentLobby variable from storage
-Also exports centerContent, which stores an HTML element that is the highest wrapper for dynamic content
+Also exports centerContent, which stores an HTML element that is the highest wrapper for dynamic content 
 */
 
-import { getLobby } from "./api.js";
-import {
-    closeHamburgerMenu,
-    hideBottomButtonSection,
-    showBottomButtonSection,
-} from "./externalMenus.js";
+import { closeHamburgerMenu } from "./hamburgerMenu.js";
+
 import { initializeLobbyCreationPage } from "./lobbyCreation.js";
-import { infoUpdateIntervalId, initializeLobbyInfoPage } from "./lobbyInfo.js";
+
+import { leaveLobby } from "./lobbyLeave.js";
+
 import {
     deselectCard,
     initializeLobbyListPage,
     lobbyUpdateIntervalId,
 } from "./lobbyList.js";
+
 import { sendUINotification } from "./notifications.js";
-import { initializeSettingsPage } from "./settings.js";
-import type { LobbyResponse } from "./structs/api.js";
 
 export const centerContent: HTMLDivElement = document.querySelector(
     "#center-content",
@@ -35,7 +31,7 @@ let activeWindow = "home";
 retrieves content from a template page
  * @param pageLocation - name of html file containing page (w/o file extension)
  * @param divId - id of html element to retrieve. If empty, defaults to pageLocation
- * @param leaveAsTemplate - bool to determine if an HTML element should be returned
+ * @param leaveAsTemplate - bool to determine if an HTML element should be returned 
     as an HTML element or left in template form. Defaults to returning an HTML element
  * @returns HTML Element or HTML template depending on value of leaveAsTemplate
 */
@@ -52,7 +48,7 @@ export async function getPageContent(
     //Fetch html from template
     const htmlFetchResponse = await fetch(`templates/${pageLocation}.html`);
     if (!htmlFetchResponse.ok) {
-        throw new Error(`Can't find page! pageLocation: ${pageLocation}`);
+        throw new Error(`Response status: ${htmlFetchResponse.status}`);
     }
 
     //convert response to html
@@ -88,6 +84,17 @@ export async function setPageContent(
     parentDivId?: string,
     divId?: string,
 ) {
+    //close menu, if open
+    closeHamburgerMenu();
+
+    //deselect any saved card id, if it exists
+    deselectCard();
+
+    //stop constant lobby refreshing, if active
+    if (lobbyUpdateIntervalId) {
+        clearInterval(lobbyUpdateIntervalId);
+    }
+
     //find div to append to; if parameter not initialized, set to null
     let parentDiv: HTMLElement | null = parentDivId
         ? document.querySelector(`#${parentDivId}`)
@@ -102,31 +109,12 @@ export async function setPageContent(
     const pageContentResult: HTMLElement | HTMLTemplateElement | null =
         await getPageContent(pageLocation, divId, true);
 
-    if (!pageContentResult)
-        throw Error(
-            `Can't find new page content! pageLocation: ${pageLocation} divId: ${divId}`,
-        );
-
-    //close menu, if open
-    closeHamburgerMenu();
-
-    //deselect any saved card id, if it exists
-    deselectCard();
-
-    //stop constant lobby refreshing, if active
-    if (lobbyUpdateIntervalId) {
-        clearInterval(lobbyUpdateIntervalId);
+    if (pageContentResult) {
+        //actually add content to page
+        const divTemplate = pageContentResult as HTMLTemplateElement;
+        const templateContent = document.importNode(divTemplate.content, true);
+        parentDiv.replaceChildren(templateContent);
     }
-
-    //clear info refreshing, if active
-    if (infoUpdateIntervalId) {
-        clearInterval(infoUpdateIntervalId);
-    }
-
-    //actually add content to page
-    const divTemplate = pageContentResult as HTMLTemplateElement;
-    const templateContent = document.importNode(divTemplate.content, true);
-    parentDiv.replaceChildren(templateContent);
 
     //Make any other dynamically added page-changing buttons interactive
     const locationButtons: (HTMLButtonElement | HTMLLinkElement)[] = Array.from(
@@ -158,12 +146,6 @@ Initializes newly-loaded page
 @param pageLocation - name of page to initialize
  */
 async function initializeNewPage(pageLocation: string) {
-    if (globalThis.currentLobby) {
-        showBottomButtonSection();
-    } else {
-        hideBottomButtonSection();
-    }
-
     switch (pageLocation) {
         case "lobbies": {
             initializeLobbyListPage();
@@ -188,43 +170,16 @@ async function initializeNewPage(pageLocation: string) {
             }
             break;
         }
-        case "gameLobbyInfo": {
-            initializeLobbyInfoPage();
-            break;
-        }
-        case "settings": {
-            await initializeSettingsPage();
+        case "game": {
+            //button to leave lobby
+            const leaveLobbyButton = document.getElementById(
+                "leave-lobby-button",
+            ) as HTMLButtonElement;
+
+            leaveLobbyButton.addEventListener("click", async () => {
+                leaveLobby();
+            });
             break;
         }
     }
-}
-
-/**
- * Finds currentLobby data from localstorage and attempts to update from backend
- * @return {boolean} True if data exists and false if it does not
- */
-export async function setCurrentLobbyFromBackend(): Promise<boolean> {
-    //get and parse lobby data
-    const lobbyString = localStorage.getItem("currentLobby") as string;
-    const storageLobby = JSON.parse(lobbyString) as LobbyResponse;
-
-    //if data exists
-    if (storageLobby) {
-        try {
-            //update lobby data from backend, if possible
-            globalThis.currentLobby = await getLobby(storageLobby.id);
-            localStorage.setItem(
-                "currentLobby",
-                JSON.stringify(globalThis.currentLobby),
-            );
-        } catch {
-            //use cached data
-            console.warn(
-                `Can't get data for lobby ${storageLobby.id}, using cached data`,
-            );
-            globalThis.currentLobby = storageLobby;
-        }
-        return true;
-    }
-    return false;
 }

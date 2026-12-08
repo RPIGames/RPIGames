@@ -6,17 +6,5 @@
     },
     "files": {
         "includes": ["src/**/*.ts"]
-    },
-    "linter": {
-      "rules": {
-        "correctness": {
-          "useImportExtensions": {
-            "level": "error",
-            "options": {
-              "forceJsExtensions": true
-            }
-          }
-        }
-      }
     }
 }

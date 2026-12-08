@@ -47,15 +47,11 @@ async def test_location():
     player = Player(uuid)
     location = player.get_location()
     assert location == None
-    old_location = LocationData(
-        accuracy=0.0, latitude=0.0, longitude=0.0, time=datetime.now()
-    )
+    old_location = LocationData(accuracy=0.0, latitude=0.0,longitude=0.0,time=datetime.now())
     await player._set_location(old_location)
     location = player.get_location()
     assert location == old_location
-    new_location = LocationData(
-        accuracy=1.0, latitude=1.0, longitude=1.0, time=datetime.now()
-    )
+    new_location = LocationData(accuracy=1.0, latitude=1.0,longitude=1.0,time=datetime.now())
     await player._set_location(new_location)
     location = player.get_location()
     assert location == new_location
