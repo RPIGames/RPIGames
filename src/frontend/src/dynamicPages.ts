@@ -35,14 +35,14 @@ let activeWindow = "home";
 retrieves content from a template page
  * @param pageLocation - name of html file containing page (w/o file extension)
  * @param divId - id of html element to retrieve. If empty, defaults to pageLocation
- * @param leaveAsTemplate - bool to determine if an HTML element should be returned
-    as an HTML element or left in template form. Defaults to returning an HTML element
- * @returns HTML Element or HTML template depending on value of leaveAsTemplate
+ * @param returnFullTemplate - bool to determine if the first HTML element in the template 
+ * should be returned or if the entire template should be returned. Defaults to returning the HTML element
+ * @returns first HTML Element in template or HTML template itself depending on value of leaveAsTemplate
 */
 export async function getPageContent(
     pageLocation: NonNullable<string>,
     divId?: string,
-    leaveAsTemplate: boolean = false,
+    returnFullTemplate: boolean = false,
 ): Promise<HTMLTemplateElement | HTMLElement | null> {
     //use div with same name as location, if null
     if (!divId) {
@@ -69,7 +69,7 @@ export async function getPageContent(
             throw `Can't find template with divId ${divId}!`
         }
 
-        if (leaveAsTemplate) {
+        if (returnFullTemplate) {
             return htmlTemplate;
         } else {
             //convert template to an html element
@@ -86,7 +86,6 @@ If page location changes, initializes new page
  * @param pageLocation - name of html file containing page (w/o file extension)
  * @param parentDivId - id of html element to insert content into. If empty, defaults to centerContent
  * @param divId - id of html element to retrieve. If empty, defaults to pageLocation
-    as an HTML element or left in template form. Defaults to returning an HTML element
 */
 export async function setPageContent(
     pageLocation: NonNullable<string>,
