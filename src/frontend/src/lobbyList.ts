@@ -51,7 +51,7 @@ async function createLobbyCard(lobby: LobbyResponse) {
     //fetch card template
     //TO-DO: only fetch this once
     const node = (await getPageContent(
-        "lobbies",
+        "lobbyList",
         "lobby-card-template",
     )) as HTMLElement;
 
@@ -155,7 +155,11 @@ async function updateLobbyCards(fullRefresh: boolean = true) {
         lobbyListElement.replaceChildren(...lobbyCardList);
     } else {
         //if no lobbies exist, show no lobbies template
-        await setPageContent("lobbies", "lobbies-list", "no-lobbies-template");
+        await setPageContent(
+            "lobbyList",
+            "lobbies-list",
+            "no-lobbies-template",
+        );
     }
 
     //if card is saved as selected, show it as selected by internally clicking it
@@ -198,7 +202,7 @@ async function makeButtonsInteractable() {
     ) as HTMLButtonElement;
     createLobbyButton;
     createLobbyButton.addEventListener("click", async () => {
-        await setPageContent("createLobby", "", "create-main");
+        await setPageContent("createLobby");
     });
 }
 
@@ -254,7 +258,7 @@ async function checkLobbyJoinStatus() {
 async function setupLeaveLobbyModal() {
     //show leave lobby element on page
     const leaveModal = (await getPageContent(
-        "lobbies",
+        "lobbyList",
         "lobby-leave-modal",
     )) as HTMLTemplateElement;
     centerContent.appendChild(leaveModal);
@@ -285,7 +289,7 @@ async function setupLeaveLobbyModal() {
 async function setupPasswordModal(lobby: LobbyResponse) {
     //show password element on page
     const passwordModal = (await getPageContent(
-        "lobbies",
+        "lobbyList",
         "lobby-password-modal",
     )) as HTMLTemplateElement;
     centerContent.appendChild(passwordModal);

@@ -61,9 +61,14 @@ export async function getPageContent(
     const pageHTML = parser.parseFromString(pageText, "text/html");
 
     if (pageHTML) {
-        const htmlTemplate = pageHTML.querySelector(
+        const htmlTemplate: HTMLTemplateElement | null = pageHTML.querySelector(
             `#${divId}`,
-        ) as HTMLTemplateElement;
+        ) 
+
+        if(!htmlTemplate){
+            throw `Can't find template with divId ${divId}!`
+        }
+
         if (leaveAsTemplate) {
             return htmlTemplate;
         } else {
@@ -165,7 +170,7 @@ async function initializeNewPage(pageLocation: string) {
     }
 
     switch (pageLocation) {
-        case "lobbies": {
+        case "lobbyList": {
             initializeLobbyListPage();
             break;
         }
