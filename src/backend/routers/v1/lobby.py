@@ -43,6 +43,7 @@ def mk_lobby_response_from_lobby(lobby: Lobby) -> LobbyResponse:
         max_members=lobby.capacity,
         curr_members=len(lobby._players),
         needs_secret=lobby.secret is not None,
+        players=[]
     )
 
 

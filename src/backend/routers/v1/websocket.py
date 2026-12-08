@@ -1,8 +1,7 @@
 """
 This router file contains definitions for the /ws endpoints of the API.
 """
-
-from typing import Literal
+from typing import Literal, ClassVar
 from collections.abc import Callable
 from uuid import UUID
 
@@ -327,9 +326,9 @@ class ConnectionManager:
     ########################### CLASS VARIABLES ##################################
     ##############################################################################
 
-    active_connections: dict[WebSocket, UUID | None] = {}
+    active_connections: ClassVar[dict[WebSocket, UUID | None]] = {}
 
-    callable_map: dict[type[BaseModel], Callable] = {
+    callable_map: ClassVar[dict[type[BaseModel], Callable]] = {
         ClientAuthenticationMessage: _authenticate,
         ClientRequestTimersMessage: _request_timers,
         ClientRequestScoreboardsMessage: _request_scoreboards,
