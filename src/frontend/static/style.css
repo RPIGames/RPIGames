@@ -282,10 +282,8 @@ button {
 
 .lobby-middle-content{
     overflow-y: scroll;
-    border-radius: 10px;
     height: 100%;
 }
-
 
 .lobby-wrapper{
     display: flex;
@@ -308,12 +306,9 @@ button {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding:20px;
+    padding-top:20px;
+    padding-bottom: 20px;
     font-size: 20px;
-}
-
-.create-lobby-wrapper input{
-    margin-bottom:20px;
 }
 
 .create-lobby-wrapper select{
@@ -336,14 +331,40 @@ button {
     padding:10px;
     height:50px;
     font-size: 20px;
-    width:clamp(190px,50%,300px);
+    width:clamp(180px,50%,300px);
 }
+
+/*Invalid input error message*/
+.create-input-error{
+    color:red;
+    margin-top: 0;
+    margin-bottom:20px;
+    opacity: 0%;
+    height:0;
+    width:90%;
+    grid-column: 1/-1;
+    text-align: center;
+    font-size: 15px;
+}
+
+/*Show error message if lobby input is invalid*/
+.lobby-input:user-invalid+ .create-input-error{ 
+    opacity: 100%;
+    height:auto;
+    margin-bottom: 10px;
+}
+
+
+.lobby-input:user-invalid{
+    border: 2px solid red;
+}
+
 
 .create-lobby-input-wrapper{
     display: grid;
     grid-template-columns:45% 55%;
     width:100%;
-    gap:10px;
+    column-gap: 10px;
 }
 
 .create-lobby-input-wrapper label{
@@ -354,6 +375,7 @@ button {
     display: flex;
     width: 100%;
     height:50px;
+    font-size:min(20px,5vw);
 }
 .create-lobby-input-wrapper input{
     grid-column: 2/2;
@@ -368,6 +390,10 @@ button {
     border-top: solid 1px var(--color-neutral-200);
     border-bottom: solid 1px var(--color-neutral-200);
     background-color: var(--color-white);
+}
+
+.card:first-child{
+    border-top: none;
 }
 
 .card.selected{
