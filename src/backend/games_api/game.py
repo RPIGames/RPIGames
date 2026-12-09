@@ -4,6 +4,8 @@ Everything that shouldn't exist in any other sub-API
 lives here.
 """
 
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from collections.abc import Awaitable, Callable
 from datetime import datetime
@@ -65,11 +67,13 @@ class Game(ABC):
         """
         self.players_in_game.remove(player)
 
-    async def parse_message(self, player_id: UUID, room_id: UUID, message: str) -> None:
+    async def parse_message(
+        self, player_id: UUID, room_id: UUID, message: str
+    ) -> tuple[UUID, UUID, str]:
         """
         Does the parsing of chat messages
         """
-        return
+        return player_id, room_id, message
 
     ###############################################################################
     ################### inherited class does not change ###########################

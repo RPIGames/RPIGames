@@ -69,7 +69,6 @@ class SampleGame(Game):
             await hider.send_notification(
                 """The seekers have been released. Good luck. """
             )
-            
 
     async def join_lobby(self, player: Player) -> None:
         if self.game_started:
