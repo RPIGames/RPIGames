@@ -4,6 +4,8 @@ Everything that shouldn't exist in any other sub-API
 lives here.
 """
 
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from collections.abc import Awaitable, Callable
 from datetime import datetime

@@ -2,12 +2,12 @@ import concurrent.futures
 
 import pytest
 
-from models.websocket import ClientAuthenticationMessage
+from models.websocket import ClientAuthenticationMessage, ServerConnectionStatusMessage
 
 from .helper import GARBAGE_TOKENS, client, create_quick_user
 
 """
-Client sends stuff: 
+Client sends stuff:
     connection established
     authentication successful
     authentication failed
@@ -54,6 +54,11 @@ async def websocket_timeout_receive(websocket, timeout: float = 0.5) -> str | No
 async def test_websocket_authenticate():
     user = create_quick_user()
     with client.websocket_connect("/v1/websocket/") as websocket:
+        data = await websocket_timeout_receive(websocket, 0.5)
+        assert data is not None
+        assert ServerConnectionStatusMessage(
+            status="connection established"
+        ) == ServerConnectionStatusMessage.model_validate_json(data)
         websocket.send_text(ClientAuthenticationMessage(token=user).model_dump_json())
         _data = await websocket_timeout_receive(websocket, 0.5)
         # assert data is not None
@@ -63,6 +68,11 @@ async def test_websocket_authenticate():
 @pytest.mark.asyncio
 async def test_websocket_bogus_authenticate_token():
     with client.websocket_connect("/v1/websocket/") as websocket:
+        data = await websocket_timeout_receive(websocket, 0.5)
+        assert data is not None
+        assert ServerConnectionStatusMessage(
+            status="connection established"
+        ) == ServerConnectionStatusMessage.model_validate_json(data)
         for header in GARBAGE_TOKENS:
             websocket.send_text(
                 ClientAuthenticationMessage(token=header).model_dump_json()
@@ -75,6 +85,11 @@ async def test_websocket_bogus_authenticate_token():
 @pytest.mark.asyncio
 async def test_websocket_authenticate_garbage():
     with client.websocket_connect("/v1/websocket/") as websocket:
+        data = await websocket_timeout_receive(websocket, 0.5)
+        assert data is not None
+        assert ServerConnectionStatusMessage(
+            status="connection established"
+        ) == ServerConnectionStatusMessage.model_validate_json(data)
         for token in GARBAGE_TOKENS:
             websocket.send_text(token)
             data = await websocket_timeout_receive(websocket, 0.5)

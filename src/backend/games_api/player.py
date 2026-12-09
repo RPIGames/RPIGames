@@ -11,7 +11,6 @@ from uuid import UUID
 
 from sqlmodel import Session
 
-import routers.v1.websocket
 from db.engine import engine
 from db.models import User
 from games_api.button import Button
@@ -24,6 +23,7 @@ from models.websocket import (
     ScoreboardData,
     TimerData,
 )
+from routers.v1.websocket import ConnectionManager
 
 T = TypeVar("T")
 
@@ -105,9 +105,7 @@ class Player:
                 write=send_permission,
             )
         ]
-        await routers.v1.websocket.ConnectionManager.update_chatrooms(
-            self.uuid, temp_chatroom
-        )
+        await ConnectionManager.update_chatrooms(self.uuid, temp_chatroom)
 
     async def update_chatroom(
         self,
@@ -128,9 +126,7 @@ class Player:
                 write=send_permission,
             )
         ]
-        await routers.v1.websocket.ConnectionManager.update_chatrooms(
-            self.uuid, temp_chatroom
-        )
+        await ConnectionManager.update_chatrooms(self.uuid, temp_chatroom)
 
     # get chatrooms in
     async def unassign_chatroom(
@@ -141,9 +137,7 @@ class Player:
         Unassigns a chatroom to the player, so that the player stops seeing it.
         """
         temp_chatroom = [chatroom_id]
-        await routers.v1.websocket.ConnectionManager.delete_chatroom(
-            self.uuid, temp_chatroom
-        )
+        await ConnectionManager.delete_chatroom(self.uuid, temp_chatroom)
 
     async def send_notification(
         self,
@@ -154,9 +148,7 @@ class Player:
         Sends a notification to a player. This is implied to be a in-app notification, but may
         also be a push notification if permission is available.
         """
-        await routers.v1.websocket.ConnectionManager.send_notification(
-            self.uuid, notification, native
-        )
+        await ConnectionManager.send_notification(self.uuid, notification, native)
         # raise NotImplementedError("Notifications have not been implemented yet")
 
     def make_timer(
@@ -228,43 +220,33 @@ class Player:
             await timer_end_function()
 
     async def _update_scoreboard(self, scoreboards: list[ScoreboardData]) -> None:
-        await routers.v1.websocket.ConnectionManager.update_scoreboards(
-            self.uuid, scoreboards
-        )
+        await ConnectionManager.update_scoreboards(self.uuid, scoreboards)
 
     async def _delete_scoreboard(self, scoreboards: list[ScoreboardData]) -> None:
         scoreboard_ids = []
         for scoreboard in scoreboards:
             scoreboard_ids.append(scoreboard.id)
-        await routers.v1.websocket.ConnectionManager.delete_scoreboards(
-            self.uuid, scoreboard_ids
-        )
+        await ConnectionManager.delete_scoreboards(self.uuid, scoreboard_ids)
 
     async def _update_marker(self, markers: list[MarkerData]) -> None:
-        await routers.v1.websocket.ConnectionManager.update_markers(self.uuid, markers)
+        await ConnectionManager.update_markers(self.uuid, markers)
 
     async def _delete_marker(self, markers: list[MarkerData]) -> None:
         marker_ids = []
         for marker in markers:
             marker_ids.append(marker.id)
-        await routers.v1.websocket.ConnectionManager.delete_markers(
-            self.uuid, marker_ids
-        )
+        await ConnectionManager.delete_markers(self.uuid, marker_ids)
 
     async def _update_button(self, buttons: list[Button]) -> None:
         temp_button: list[ButtonData] = []
         for button in buttons:
             _buttons[self][button.get_uuid()] = button
             temp_button.append(button.make_button_data())
-        await routers.v1.websocket.ConnectionManager.update_buttons(
-            self.uuid, temp_button
-        )
+        await ConnectionManager.update_buttons(self.uuid, temp_button)
 
     async def _delete_button(self, buttons: list[Button]) -> None:
         temp_button: list[UUID] = []
         for button in buttons:
             _buttons[self].pop(button.get_uuid())
             temp_button.append(button.button_id)
-        await routers.v1.websocket.ConnectionManager.delete_buttons(
-            self.uuid, temp_button
-        )
+        await ConnectionManager.delete_buttons(self.uuid, temp_button)

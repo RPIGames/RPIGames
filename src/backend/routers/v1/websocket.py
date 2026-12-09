@@ -2,8 +2,9 @@
 This router file contains definitions for the /ws endpoints of the API.
 """
 
-from typing import Literal, ClassVar
 from collections.abc import Callable
+from json import JSONDecodeError
+from typing import ClassVar, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
@@ -19,31 +20,29 @@ from models.websocket import (
     ChatroomData,
     ClientAuthenticationMessage,
     ClientFetchButtonArgumentsMessage,
+    ClientRequestScoreboardsMessage,
+    ClientRequestTimersMessage,
     ClientSendButtonPressMessage,
     ClientSendChatMessage,
     ClientSendLocationMessage,
     MarkerData,
     ScoreboardData,
     ServerAuthenticationErrorMessage,
+    ServerConnectionStatusMessage,
     ServerDeleteButtonsMessage,
+    ServerDeleteChatroomMessage,
     ServerDeleteMarkerMessage,
     ServerDeleteScoreboardMessage,
     ServerDeleteTimerMessage,
     ServerNewChatroomPermissionsMessage,
+    ServerReceiveChatMessage,
     ServerSendNotificationMessage,
     ServerUpdateButtonsMessage,
     ServerUpdateMarkerMessage,
     ServerUpdateScoreboardMessage,
     ServerUpdateTimerMessage,
     TimerData,
-    ServerConnectionStatusMessage,
-    ClientRequestTimersMessage,
-    ClientRequestScoreboardsMessage,
-    ServerReceiveChatMessage,
-    ServerDeleteChatroomMessage,
 )
-import games_api.player
-from games_api.lobby import get_players_lobby, GLOBAL_LOBBY_MAP
 
 router = APIRouter(
     prefix="/websocket",
@@ -75,8 +74,10 @@ class ConnectionManager:
     async def _connect(cls, websocket: WebSocket):
         await websocket.accept()
         cls.active_connections[websocket] = None
-        await websocket.send_json(
-            ServerConnectionStatusMessage(status="connection established")
+        await websocket.send_text(
+            ServerConnectionStatusMessage(
+                status="connection established"
+            ).model_dump_json()
         )
 
     @classmethod
@@ -138,10 +139,12 @@ class ConnectionManager:
 
     @classmethod
     async def _request_timers(cls, websocket: WebSocket, _) -> None:
+        from games_api.player import Player
+
         player_id = cls._get_uuid(websocket)
         if player_id is None:
             return
-        player = games_api.player.Player(player_id)
+        player = Player(player_id)
         timers = player._timer_request_all()
         model = ServerUpdateTimerMessage(data=timers)
         await websocket.send_json(model)
@@ -168,10 +171,13 @@ class ConnectionManager:
 
     @classmethod
     async def _request_scoreboards(cls, websocket: WebSocket, _) -> None:
+        from games_api.lobby import get_players_lobby
+        from games_api.player import Player
+
         player_id = cls._get_uuid(websocket)
         if player_id is None:
             return
-        player = games_api.player.Player(player_id)
+        player = Player(player_id)
         lobby = get_players_lobby(player)
         if lobby is None:
             return
@@ -187,10 +193,13 @@ class ConnectionManager:
     async def _send_chat_message(
         cls, websocket: WebSocket, message: ClientSendChatMessage
     ) -> None:
+        from games_api.lobby import get_players_lobby
+        from games_api.player import Player
+
         player_id = cls._get_uuid(websocket)
         if player_id is None:
             return
-        player = games_api.player.Player(player_id)
+        player = Player(player_id)
         lobby = get_players_lobby(player)
         if lobby is None:
             return
@@ -204,6 +213,8 @@ class ConnectionManager:
     async def send_message(
         cls, lobby_id: UUID, author_id: UUID, room_id: UUID, message: str
     ) -> None:
+        from games_api.lobby import GLOBAL_LOBBY_MAP
+
         lobby = GLOBAL_LOBBY_MAP.get(lobby_id, None)
         if lobby is None:
             return
@@ -252,10 +263,12 @@ class ConnectionManager:
     async def _send_location(
         cls, websocket: WebSocket, location: ClientSendLocationMessage
     ) -> None:
+        from games_api.player import Player
+
         player_id = cls._get_uuid(websocket)
         if player_id is None:
             return
-        player = games_api.player.Player(player_id)
+        player = Player(player_id)
         await player._set_location(location.location)
 
     ##############################################################################
@@ -350,7 +363,10 @@ async def websocket_endpoint(
     await ConnectionManager._connect(websocket)
     try:
         while True:
-            message = await websocket.receive_json()
-            await ConnectionManager.handle(websocket, message)
+            try:
+                message = await websocket.receive_json()
+                await ConnectionManager.handle(websocket, message)
+            except JSONDecodeError:
+                continue
     except WebSocketDisconnect:
         ConnectionManager._disconnect(websocket)
