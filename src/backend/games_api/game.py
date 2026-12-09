@@ -65,7 +65,9 @@ class Game(ABC):
         """
         self.players_in_game.remove(player)
 
-    async def parse_message(self, player_id: UUID, room_id: UUID, message: str) -> tuple[UUID, UUID, str]:
+    async def parse_message(
+        self, player_id: UUID, room_id: UUID, message: str
+    ) -> tuple[UUID, UUID, str]:
         """
         Does the parsing of chat messages
         """

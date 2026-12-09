@@ -105,7 +105,9 @@ class Player:
                 write=send_permission,
             )
         ]
-        await routers.v1.websocket.ConnectionManager.update_chatrooms(self.uuid, temp_chatroom)
+        await routers.v1.websocket.ConnectionManager.update_chatrooms(
+            self.uuid, temp_chatroom
+        )
 
     async def update_chatroom(
         self,
@@ -126,7 +128,9 @@ class Player:
                 write=send_permission,
             )
         ]
-        await routers.v1.websocket.ConnectionManager.update_chatrooms(self.uuid, temp_chatroom)
+        await routers.v1.websocket.ConnectionManager.update_chatrooms(
+            self.uuid, temp_chatroom
+        )
 
     # get chatrooms in
     async def unassign_chatroom(
@@ -137,7 +141,9 @@ class Player:
         Unassigns a chatroom to the player, so that the player stops seeing it.
         """
         temp_chatroom = [chatroom_id]
-        await routers.v1.websocket.ConnectionManager.delete_chatroom(self.uuid, temp_chatroom)
+        await routers.v1.websocket.ConnectionManager.delete_chatroom(
+            self.uuid, temp_chatroom
+        )
 
     async def send_notification(
         self,
@@ -222,13 +228,17 @@ class Player:
             await timer_end_function()
 
     async def _update_scoreboard(self, scoreboards: list[ScoreboardData]) -> None:
-        await routers.v1.websocket.ConnectionManager.update_scoreboards(self.uuid, scoreboards)
+        await routers.v1.websocket.ConnectionManager.update_scoreboards(
+            self.uuid, scoreboards
+        )
 
     async def _delete_scoreboard(self, scoreboards: list[ScoreboardData]) -> None:
         scoreboard_ids = []
         for scoreboard in scoreboards:
             scoreboard_ids.append(scoreboard.id)
-        await routers.v1.websocket.ConnectionManager.delete_scoreboards(self.uuid, scoreboard_ids)
+        await routers.v1.websocket.ConnectionManager.delete_scoreboards(
+            self.uuid, scoreboard_ids
+        )
 
     async def _update_marker(self, markers: list[MarkerData]) -> None:
         await routers.v1.websocket.ConnectionManager.update_markers(self.uuid, markers)
@@ -237,18 +247,24 @@ class Player:
         marker_ids = []
         for marker in markers:
             marker_ids.append(marker.id)
-        await routers.v1.websocket.ConnectionManager.delete_markers(self.uuid, marker_ids)
+        await routers.v1.websocket.ConnectionManager.delete_markers(
+            self.uuid, marker_ids
+        )
 
     async def _update_button(self, buttons: list[Button]) -> None:
         temp_button: list[ButtonData] = []
         for button in buttons:
             _buttons[self][button.get_uuid()] = button
             temp_button.append(button.make_button_data())
-        await routers.v1.websocket.ConnectionManager.update_buttons(self.uuid, temp_button)
+        await routers.v1.websocket.ConnectionManager.update_buttons(
+            self.uuid, temp_button
+        )
 
     async def _delete_button(self, buttons: list[Button]) -> None:
         temp_button: list[UUID] = []
         for button in buttons:
             _buttons[self].pop(button.get_uuid())
             temp_button.append(button.button_id)
-        await routers.v1.websocket.ConnectionManager.delete_buttons(self.uuid, temp_button)
+        await routers.v1.websocket.ConnectionManager.delete_buttons(
+            self.uuid, temp_button
+        )

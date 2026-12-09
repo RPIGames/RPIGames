@@ -1,6 +1,7 @@
 """
 This router file contains definitions for the /ws endpoints of the API.
 """
+
 from typing import Literal, ClassVar
 from collections.abc import Callable
 from uuid import UUID
@@ -37,7 +38,9 @@ from models.websocket import (
     TimerData,
     ServerConnectionStatusMessage,
     ClientRequestTimersMessage,
-    ClientRequestScoreboardsMessage, ServerReceiveChatMessage, ServerDeleteChatroomMessage,
+    ClientRequestScoreboardsMessage,
+    ServerReceiveChatMessage,
+    ServerDeleteChatroomMessage,
 )
 import games_api.player
 from games_api.lobby import get_players_lobby, GLOBAL_LOBBY_MAP
@@ -72,7 +75,9 @@ class ConnectionManager:
     async def _connect(cls, websocket: WebSocket):
         await websocket.accept()
         cls.active_connections[websocket] = None
-        await websocket.send_json(ServerConnectionStatusMessage(status="connection established"))
+        await websocket.send_json(
+            ServerConnectionStatusMessage(status="connection established")
+        )
 
     @classmethod
     def _disconnect(cls, websocket: WebSocket):
@@ -118,9 +123,7 @@ class ConnectionManager:
     ##############################################################################
 
     @classmethod
-    async def update_timers(
-        cls, player_id: UUID, timers: list[TimerData]
-    ) -> None:
+    async def update_timers(cls, player_id: UUID, timers: list[TimerData]) -> None:
         if not timers:
             return
         model = ServerUpdateTimerMessage(data=timers)
@@ -157,9 +160,7 @@ class ConnectionManager:
         await cls._send_model(player_id, model)
 
     @classmethod
-    async def delete_scoreboards(
-        cls, player_id: UUID, scoreboards: list[UUID]
-    ) -> None:
+    async def delete_scoreboards(cls, player_id: UUID, scoreboards: list[UUID]) -> None:
         if not scoreboards:
             return
         model = ServerDeleteScoreboardMessage(ids=scoreboards)
@@ -194,16 +195,22 @@ class ConnectionManager:
         if lobby is None:
             return
         game = lobby._game
-        author_id, room_id, message_str = await game.parse_message(player_id, message.room_id, message.message)
+        author_id, room_id, message_str = await game.parse_message(
+            player_id, message.room_id, message.message
+        )
         await cls.send_message(lobby._uuid, author_id, room_id, message_str)
 
     @classmethod
-    async def send_message(cls, lobby_id: UUID, author_id: UUID, room_id: UUID, message: str) -> None:
+    async def send_message(
+        cls, lobby_id: UUID, author_id: UUID, room_id: UUID, message: str
+    ) -> None:
         lobby = GLOBAL_LOBBY_MAP.get(lobby_id, None)
         if lobby is None:
             return
         player_ids = lobby._game.get_room(room_id)
-        model = ServerReceiveChatMessage(room_id=room_id, author_id=author_id, message=message)
+        model = ServerReceiveChatMessage(
+            room_id=room_id, author_id=author_id, message=message
+        )
         for player_id in player_ids:
             await cls._send_model(player_id, model)
 
@@ -228,9 +235,7 @@ class ConnectionManager:
     ##############################################################################
 
     @classmethod
-    async def update_markers(
-        cls, player_id: UUID, markers: list[MarkerData]
-    ) -> None:
+    async def update_markers(cls, player_id: UUID, markers: list[MarkerData]) -> None:
         if not markers:
             return
         model = ServerUpdateMarkerMessage(data=markers)
@@ -264,9 +269,7 @@ class ConnectionManager:
         raise NotImplementedError()
 
     @classmethod
-    async def update_buttons(
-        cls, player_id: UUID, buttons: list[ButtonData]
-    ) -> None:
+    async def update_buttons(cls, player_id: UUID, buttons: list[ButtonData]) -> None:
         if not buttons:
             return
         model = ServerUpdateButtonsMessage(data=buttons)
@@ -337,6 +340,7 @@ class ConnectionManager:
         ClientSendButtonPressMessage: _send_button_press,
         ClientFetchButtonArgumentsMessage: _fetch_button_arguments,
     }
+
 
 @router.websocket("/")
 async def websocket_endpoint(
