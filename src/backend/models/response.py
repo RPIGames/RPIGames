@@ -63,3 +63,6 @@ class GameInfo(BaseModel):
     game_id: str
     player_range: tuple[int, int]
     config: dict[str, tuple[str, ConfigType, str | int | float | bool | None]]
+
+class StatusResponse(BaseModel):
+    status: Literal["Working"]

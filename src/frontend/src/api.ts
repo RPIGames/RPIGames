@@ -401,6 +401,29 @@ export async function getGameData(): Promise<GameInfo[]> {
     );
 }
 
+export async function check_connection(): Promise<boolean> {
+    const returnPromise: Promise<boolean> = new Promise(
+        (executor: (value: boolean) => void, _) => {
+            const connection_checker = (e: MessageEvent) => {
+                const data: MessageFromServiceWorker = e.data;
+                if (data.type !== "connection_status_response") return;
+                navigator.serviceWorker.removeEventListener(
+                    "message",
+                    connection_checker,
+                );
+                executor(data.connected);
+            };
+
+            navigator.serviceWorker.addEventListener(
+                "message",
+                connection_checker,
+            );
+        },
+    );
+
+    return returnPromise;
+}
+
 /**
  * Deletes a notification.
  *
