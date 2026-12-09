@@ -3,6 +3,7 @@ declare const self: ServiceWorkerGlobalScope;
 
 import type { ResourceInfo } from "./structs/misc.js";
 import type {
+    ConnectionStatusResponse,
     MessageFromServiceWorker,
     MessageToServiceWorker,
 } from "./structs/serviceWorker.js";
@@ -106,7 +107,6 @@ async function cacheSecond(
         if (responseFromCache) {
             return responseFromCache;
         }
-
 
         return new Response("Web Server could not be reached", {
             status: 408,
@@ -220,4 +220,21 @@ self.addEventListener("notificationclick", async (event: NotificationEvent) => {
     };
 
     client.postMessage(message);
+});
+
+// This event listener listens for connection check requests, and responds to them with a ConnectionStatusResponse.
+self.addEventListener("message", async (e: ExtendableMessageEvent) => {
+    if (!(e.source instanceof Client)) return;
+    const data: MessageToServiceWorker = e.data;
+    if (data.type !== "check_connection") return;
+
+    const connectionCheck = await fetch("/api/v1/status");
+
+    // respond the only way we know how: sending a message via the dedicated channel
+    const response: ConnectionStatusResponse = {
+        type: "connection_status_response",
+        connected: connectionCheck.status === 200,
+    };
+
+    e.source.postMessage(response);
 });
